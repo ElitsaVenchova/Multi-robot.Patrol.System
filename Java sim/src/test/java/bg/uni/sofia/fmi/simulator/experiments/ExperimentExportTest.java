@@ -15,6 +15,57 @@ import static org.junit.Assert.*;
 public class ExperimentExportTest {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
 
+    @Test public void effectiveSimulationTariffControlsChargedEnergyCostAndReplays() throws Exception {
+        var plan = ConfigLoader.read("configs/experiments/illustrative.yaml", ExperimentConfig.class);
+        var base = new ConfigLoader().load(plan.getBaseConfig());
+        base.getSimulation().setDuration(20);
+        base.getSimulation().setChargeThreshold(19.99);
+        base.getPerimeter().setSize(20);
+        base.getRobots().get(0).setCount(1);
+        base.getChargingStations().get(0).setX(0);
+        base.getAttackModel().setLambda(0.0);
+        base.getPatrolModel().setDeviationProbability(0);
+        var path = folder.newFile("charging-base.yaml").toPath();
+        Files.writeString(path, ConfigLoader.toYaml(base));
+        plan.setBaseConfig(path.toString());
+        plan.setRepetitions(1);
+        var design = new ExperimentConfig.Design();
+        design.setId("charging");
+        design.setType(ExperimentConfig.Type.TCO);
+        design.setSystem(ExperimentConfig.SystemType.TURTLEBOT);
+        var expectedPrices = Map.of("inherited", 0.25, "overridden", 0.30, "zero", 0.0);
+        var points = new ArrayList<ExperimentConfig.Point>();
+        for (var id : List.of("inherited", "overridden", "zero")) {
+            var point = new ExperimentConfig.Point();
+            point.setId(id);
+            point.setResourceScenario("charging");
+            if (!id.equals("inherited")) point.setSimulation(Map.of("energyPriceEurPerKwh", expectedPrices.get(id)));
+            points.add(point);
+        }
+        design.setPoints(points);
+        plan.setDesigns(List.of(design));
+
+        var batch = new ExperimentRunner().runBatch(plan, folder.getRoot().toPath());
+        var rows = readCsv(batch.resolve("experiment_runs.csv"));
+        assertEquals(3, rows.size());
+        for (var row : rows) {
+            String id = row.get("point_id");
+            double price = expectedPrices.get(id);
+            double chargedWh = Double.parseDouble(row.get("charged_wh"));
+            assertTrue(id + " must actually charge", chargedWh > 0);
+            assertNumber(row, "energy_price_eur_per_kwh", price);
+            assertNumber(row, "energy_eur", chargedWh / 1000.0 * price);
+            assertNumber(row, "master_seed", 42);
+            var snapshot = batch.resolve(row.get("configuration_path"));
+            var replayConfig = new ConfigLoader().load(snapshot.toString());
+            assertEquals(price, replayConfig.getSimulation().getEnergyPriceEurPerKwh(), 0);
+            assertEquals(row.get("seed"), replayConfig.getSimulation().getSeed().toString());
+            var replay = new SimulationRunner().runWithResult(replayConfig, false);
+            assertEquals(chargedWh, replay.getRobots().stream().mapToDouble(RobotMetrics::chargedWh).sum(), 1e-10);
+            assertEquals(chargedWh / 1000.0 * price, replay.getEnergyCost(), 1e-10);
+        }
+    }
+
     @Test public void snapshotReplayPreservesAllMetricsAndRobotAccounting() throws Exception {
         var plan = shortPlan(40);
         var base = new ConfigLoader().load(plan.getBaseConfig());
@@ -32,7 +83,7 @@ public class ExperimentExportTest {
         var station = new ChargingStationConfig(); station.setModel("cheap_station"); station.setX(5);
         base.setChargingStations(List.of(station));
         Files.writeString(Path.of(plan.getBaseConfig()), ConfigLoader.toYaml(base));
-        plan.getDesigns().get(0).getPoints().get(0).setAttackProbability(0.4);
+        plan.getDesigns().get(0).getPoints().get(0).setAttackModel(Map.of("lambda", 0.4));
         List<SimulationMetrics> originals = new ArrayList<>();
         var runner = new ExperimentRunner();
         Path batch = runner.runBatch(plan, folder.getRoot().toPath());
@@ -153,8 +204,8 @@ public class ExperimentExportTest {
 
     private ExperimentConfig shortPlan(int duration) throws Exception {
         var plan = ExperimentRunnerTest.plan();
-        plan.setEnergyPriceEurPerKwh(0.25);
         plan.getDesigns().get(0).setPoints(List.of(plan.getDesigns().get(0).getPoints().get(0)));
+        plan.getDesigns().get(0).getPoints().get(0).setSimulation(Map.of("energyPriceEurPerKwh", 0.25));
         var base = new ConfigLoader().load(plan.getBaseConfig()); base.getSimulation().setDuration(duration);
         Path path = folder.newFile("base.yaml").toPath();
         Files.writeString(path, ConfigLoader.toYaml(base)); plan.setBaseConfig(path.toString());
@@ -200,7 +251,9 @@ public class ExperimentExportTest {
 
     @Test public void batchHasReplayableSnapshotsCostsAndRefusesOverwrite() throws Exception {
         var plan = ExperimentRunnerTest.plan();
-        plan.setEnergyPriceEurPerKwh(0.25);
+        for (var point : plan.getDesigns().get(0).getPoints()) {
+            point.setSimulation(Map.of("energyPriceEurPerKwh", 0.25));
+        }
         // Preserve the configured duration in a short base file for the integration test.
         var base = new ConfigLoader().load(plan.getBaseConfig()); base.getSimulation().setDuration(12);
         var path = folder.getRoot().toPath().resolve("base.yaml"); Files.writeString(path, ConfigLoader.toYaml(base)); plan.setBaseConfig(path.toString());

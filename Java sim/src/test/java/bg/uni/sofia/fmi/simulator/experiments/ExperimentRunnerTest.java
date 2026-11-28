@@ -42,7 +42,8 @@ public class ExperimentRunnerTest {
         List<ExperimentConfig.Point> points = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             ExperimentConfig.Point point = new ExperimentConfig.Point();
-            point.setId("p" + i); point.setResourceScenario("base"); point.setAttackProbability((double) i);
+            point.setId("p" + i); point.setResourceScenario("base");
+            point.setAttackModel(Map.of("lambda", (double) i));
             RobotConfig robot = new RobotConfig(); robot.setModel("turtlebot_pi"); robot.setCount(2);
             point.setRobots(List.of(robot)); points.add(point);
         }

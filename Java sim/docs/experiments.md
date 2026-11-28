@@ -51,14 +51,39 @@ Copy `src/main/resources/configs/experiments/illustrative.yaml` and supply appro
 
 ### Experiment document
 
-Top-level fields: `experimentId`, `baseConfig`, `repetitions`, optional `energyPriceEurPerKwh`, and `designs`. An experiment tariff overrides the base-scenario tariff.
+The top-level fields are `experimentId`, `baseConfig`, `repetitions`, and `designs`. Every point starts from the shared standalone scenario referenced by `baseConfig`.
 
 | Element | Fields |
 |---|---|
 | Design | unique `id`, `type`, `system`, list of explicit `points` |
-| Point | unique `id`, `resourceScenario`, optional robot model/count list, optional charging-station list, optional `attackProbability` |
+| Point | unique `id`, `resourceScenario`, and optional `simulation`, `perimeter`, `robots`, `chargingStations`, `patrol`, and `attackModel` sections |
 
-Omitted factors inherit the base scenario. An explicitly empty station list means no stations.
+The four mapping sections override only the fields supplied, including explicit zeroes. If `patrol.model` or `attackModel.model` changes, that section uses the new model's standalone defaults and required parameters. The two list sections replace the corresponding base lists. An empty `chargingStations` list means no stations.
+
+This example is a runner configuration. The baseline inherits `AsyncPatrol`, `PoissonAttack` with lambda `0.3`, and a tariff of `0.25` EUR/kWh. The longer attack lifetime inherits the model and lambda.
+
+```yaml
+experimentId: point_overrides
+baseConfig: configs/scenarios/experiment_demo.yaml
+repetitions: 2
+designs:
+  - id: ground_scenarios
+    type: TCO
+    system: TURTLEBOT
+    points:
+      - { id: baseline, resourceScenario: demo }
+      - id: encounter
+        resourceScenario: demo
+        patrol: { model: EncounterPatrol }
+      - id: longer_attacks
+        resourceScenario: demo
+        attackModel: { duration: 20 }
+      - id: higher_tariff
+        resourceScenario: demo
+        simulation: { energyPriceEurPerKwh: 0.30 }
+```
+
+The existing plotter requires the full design grid and common patrol strategy and parameters, attack model and lifetime, and other simulation controls across the summary. TCO points must also share the tariff and lambda. Each variant above changes a different required control, so none of these four points can be compared together in the existing plots. Use the exported rows to inspect this runner example.
 
 ### Defining variants
 
@@ -204,8 +229,8 @@ Archive `implementation.zip` with the results. If you launch only a packaged bin
 
 ### Seeds
 
-- `runSeed = simulation.seed + repetitionIndex`, with the index starting at zero. Only the YAML master seed is used.
-- Equal repetition indices reuse the same seed across configurations.
+- `runSeed = simulation.seed + repetitionIndex`, using the point's effective YAML seed and a zero-based index.
+- Points with the same master seed reuse the same seed at equal repetition indices.
 - The simulator shares one random generator between behaviors, so equal seeds do **not** guarantee identical attack scenarios when configurations consume random numbers differently. Do not describe these runs as using aligned common random streams.
 
 ### Reproducing a run

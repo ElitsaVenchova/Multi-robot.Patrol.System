@@ -255,7 +255,8 @@ public class ResultExporter {
             row.put("attack_probability_per_tick", config.getAttackModel().getLambda());
             row.put("attack_duration_min", config.getAttackModel().getDuration());
             row.put("duration_min", config.getSimulation().getDuration()); row.put("perimeter_length_m", config.getPerimeter().getSize());
-            row.put("perimeter_type", config.getPerimeter().getType()); row.put("energy_price_eur_per_kwh", config.getEnergyPriceEurPerKwh());
+            row.put("perimeter_type", config.getPerimeter().getType());
+            row.put("energy_price_eur_per_kwh", config.getSimulation().getEnergyPriceEurPerKwh());
             row.put("cost_model", "acquisition_charged_energy_discharge_cycle_wear_v1");
             row.put("capture_definition", "intercepted_over_resolved");
             return row;

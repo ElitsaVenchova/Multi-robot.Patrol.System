@@ -2,6 +2,7 @@ package bg.uni.sofia.fmi.simulator.experiments;
 
 import bg.uni.sofia.fmi.simulator.config.*;
 import bg.uni.sofia.fmi.simulator.engine.SimulationRunner;
+import bg.uni.sofia.fmi.simulator.factory.StrategyFactory;
 import bg.uni.sofia.fmi.simulator.results.MetricsAggregator;
 import bg.uni.sofia.fmi.simulator.results.ResultExporter;
 import bg.uni.sofia.fmi.simulator.results.SimulationMetrics;
@@ -45,11 +46,10 @@ public class ExperimentRunner {
         for (ExperimentConfig.Design design : plan.getDesigns()) {
             Double fixedProbability = null;
             for (ExperimentConfig.Point point : design.getPoints()) {
-                SimulationConfig config = ConfigLoader.copy(base);
-                if (plan.getEnergyPriceEurPerKwh() != null) config.setEnergyPriceEurPerKwh(plan.getEnergyPriceEurPerKwh());
-                if (point.getRobots() != null) config.setRobots(point.getRobots());
-                if (point.getChargingStations() != null) config.setChargingStations(point.getChargingStations());
-                if (point.getAttackProbability() != null) config.getAttackModel().setLambda(point.getAttackProbability());
+                SimulationConfig config = effectiveConfiguration(base, point);
+                SchemaValidator.validate(config);
+                StrategyFactory.createPatrol(config.getPatrolModel());
+                StrategyFactory.createAttack(config.getAttackModel());
                 Double p = config.getAttackModel().getLambda();
                 //Зарежда конфигурациите на роботите
                 for (RobotConfig robot : config.getRobots()) {
@@ -59,13 +59,11 @@ public class ExperimentRunner {
                     config.getRobotModels().put(robot.getModel(), model);
                 }
                 //Зарежда конфигурациите на станциите
-                if (config.getChargingStations() == null) config.setChargingStations(new ArrayList<>());
                 for (ChargingStationConfig station : config.getChargingStations()) {
                     if (!config.getStationModels().containsKey(station.getModel()))
                         config.getStationModels().put(station.getModel(), new ChargingStationModelLoader().load(station.getModel()));
                     SchemaValidator.validateStationModel(config.getStationModels().get(station.getModel()));
                 }
-                SchemaValidator.validate(config);
                 if (design.getType() != ExperimentConfig.Type.ATTACK_DENSITY) {
                     if (fixedProbability == null) fixedProbability = p;
                 }
@@ -77,7 +75,7 @@ public class ExperimentRunner {
                         for (RobotConfig robot : controlled.getRobots()) robot.setCount(robot.getCount() / divisor);
                     }
                 }
-                long master = base.getSimulation().getSeed();
+                long master = config.getSimulation().getSeed();
                 for (int i = 0; i < plan.getRepetitions(); i++) {
                     long seed = Math.addExact(master, i);
                     config.getSimulation().setSeed(seed);
@@ -87,6 +85,18 @@ public class ExperimentRunner {
             }
         }
         return List.copyOf(result);
+    }
+
+    private static SimulationConfig effectiveConfiguration(SimulationConfig base, ExperimentConfig.Point point) {
+        Map<String, Object> overrides = new LinkedHashMap<>();
+        overrides.put("simulation", point.getSimulation());
+        overrides.put("perimeter", point.getPerimeter());
+        overrides.put("robots", point.getRobots());
+        overrides.put("chargingStations", point.getChargingStations());
+        // The standalone bean accepts "patrol" on input and serializes it as "patrolModel".
+        overrides.put("patrolModel", point.getPatrol());
+        overrides.put("attackModel", point.getAttackModel());
+        return ConfigLoader.withOverrides(base, overrides);
     }
 
     public record PreparedRun(String experimentId, String designId, ExperimentConfig.Type type,

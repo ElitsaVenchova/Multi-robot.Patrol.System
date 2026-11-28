@@ -19,7 +19,6 @@ public class SimulationConfig {
     private List<ChargingStationConfig> chargingStations;
     private PatrolConfig patrolModel; // конфигурация за патрулирането
     private AttackConfig attackModel; // конфигурация за атаките
-    private Double energyPriceEurPerKwh;
 
     public void setSimulation(SimulationParameters simulation) {
         this.simulation = simulation;
@@ -57,8 +56,6 @@ public class SimulationConfig {
         this.perimeter = perimeter;
     }
 
-    public Double getEnergyPriceEurPerKwh() { return energyPriceEurPerKwh; }
-    public void setEnergyPriceEurPerKwh(Double v) { energyPriceEurPerKwh = v; }
     private Map<String, RobotModelConfig> robotModels = new LinkedHashMap<>();
     private Map<String, ChargingStationModelConfig> stationModels = new LinkedHashMap<>();
     public Map<String, RobotModelConfig> getRobotModels() { return robotModels; }
@@ -72,6 +69,10 @@ public class SimulationConfig {
         private int duration;
         private Long seed;
         private double chargeThreshold;
+        private Double energyPriceEurPerKwh;
+
+        public Double getEnergyPriceEurPerKwh() { return energyPriceEurPerKwh; }
+        public void setEnergyPriceEurPerKwh(Double v) { energyPriceEurPerKwh = v; }
 
         public int getDuration() {
             return duration;

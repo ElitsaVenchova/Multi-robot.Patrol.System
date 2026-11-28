@@ -3,7 +3,6 @@
 experimentId: illustrative_reproducible2
 baseConfig: configs/scenarios/example.yaml
 repetitions: 3
-energyPriceEurPerKwh: 0.25
 designs:
   - id: patrol_density_turtlebot
     type: PATROL_DENSITY
@@ -11,7 +10,6 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 2
@@ -20,7 +18,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 4
@@ -29,7 +26,6 @@ designs:
             x: 100
       - id: p2
         resourceScenario: larger_batteries_two_fast_stations
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo_large
             count: 2
@@ -40,7 +36,6 @@ designs:
             x: 150
       - id: p3
         resourceScenario: larger_batteries_two_fast_stations
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo_large
             count: 4
@@ -55,7 +50,6 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: drone_demo
             count: 2
@@ -64,7 +58,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: drone_demo
             count: 4
@@ -73,7 +66,6 @@ designs:
             x: 100
       - id: p2
         resourceScenario: larger_batteries_two_fast_stations
-        attackProbability: 0.3
         robots:
           - model: drone_demo_large
             count: 2
@@ -84,7 +76,6 @@ designs:
             x: 150
       - id: p3
         resourceScenario: larger_batteries_two_fast_stations
-        attackProbability: 0.3
         robots:
           - model: drone_demo_large
             count: 4
@@ -99,7 +90,6 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 1
@@ -110,7 +100,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 2
@@ -121,7 +110,6 @@ designs:
             x: 100
       - id: p2
         resourceScenario: larger_batteries_two_fast_stations
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo_large
             count: 1
@@ -134,7 +122,6 @@ designs:
             x: 150
       - id: p3
         resourceScenario: larger_batteries_two_fast_stations
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo_large
             count: 2
@@ -151,7 +138,7 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.1
+        attackModel: { lambda: 0.1 }
         robots:
           - model: turtlebot_demo
             count: 4
@@ -160,7 +147,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 4
@@ -169,7 +155,7 @@ designs:
             x: 100
       - id: p2
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.6
+        attackModel: { lambda: 0.6 }
         robots:
           - model: turtlebot_demo
             count: 4
@@ -182,7 +168,7 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.1
+        attackModel: { lambda: 0.1 }
         robots:
           - model: drone_demo
             count: 4
@@ -191,7 +177,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: drone_demo
             count: 4
@@ -200,7 +185,7 @@ designs:
             x: 100
       - id: p2
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.6
+        attackModel: { lambda: 0.6 }
         robots:
           - model: drone_demo
             count: 4
@@ -213,7 +198,7 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.1
+        attackModel: { lambda: 0.1 }
         robots:
           - model: turtlebot_demo
             count: 2
@@ -224,7 +209,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 2
@@ -235,7 +219,7 @@ designs:
             x: 100
       - id: p2
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.6
+        attackModel: { lambda: 0.6 }
         robots:
           - model: turtlebot_demo
             count: 2
@@ -250,7 +234,6 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 2
@@ -259,7 +242,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 4
@@ -268,7 +250,6 @@ designs:
             x: 100
       - id: p2
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 6
@@ -281,7 +262,6 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: drone_demo
             count: 2
@@ -290,7 +270,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: drone_demo
             count: 4
@@ -299,7 +278,6 @@ designs:
             x: 100
       - id: p2
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: drone_demo
             count: 6
@@ -312,7 +290,6 @@ designs:
     points:
       - id: p0
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 1
@@ -323,7 +300,6 @@ designs:
             x: 100
       - id: p1
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 2
@@ -334,7 +310,6 @@ designs:
             x: 100
       - id: p2
         resourceScenario: smaller_batteries_one_slow_station
-        attackProbability: 0.3
         robots:
           - model: turtlebot_demo
             count: 3

@@ -3,6 +3,7 @@ simulation:
   duration: 720 # minutes
   seed: 42 # random seed
   chargeThreshold: 5.0 # Wh
+  energyPriceEurPerKwh: 0.25 # eur/kwh
 perimeter:
   size: 200 # m
   type: LINEAR

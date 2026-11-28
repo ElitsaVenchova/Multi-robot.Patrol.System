@@ -1,7 +1,8 @@
 simulation:
   duration: 7200
   seed: 42
-  chargeThreshold: 20.0
+  chargeThreshold: 20.0 # Wh
+  energyPriceEurPerKwh: 0.25 #eur/kwh
 
 perimeter:
   size: 1000

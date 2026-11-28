@@ -39,7 +39,8 @@ public class SchemaValidator {
         PerimeterType.valueOf(config.getPerimeter().getType().toUpperCase(java.util.Locale.ROOT));
         if (config.getSimulation().getSeed() == null) throw new IllegalArgumentException("simulation.seed is required");
         nonNegative(config.getSimulation().getChargeThreshold(), "chargeThreshold Wh");
-        if (config.getEnergyPriceEurPerKwh() != null) nonNegative(config.getEnergyPriceEurPerKwh(), "energy tariff EUR/kWh");
+        Double tariff = config.getSimulation().getEnergyPriceEurPerKwh();
+        if (tariff != null) nonNegative(tariff, "energy tariff EUR/kWh");
         for (var robot : config.getRobots()) {
             if (robot.getModel() == null || robot.getCount() <= 0) throw new IllegalArgumentException("Positive robot counts and model names are required");
         }

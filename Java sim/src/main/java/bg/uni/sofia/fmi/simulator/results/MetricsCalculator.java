@@ -34,7 +34,7 @@ public class MetricsCalculator {
         metrics.setRobotAcquisitionCost(World.getBots().stream().mapToDouble(Bot::getPrice).sum());
         metrics.setStationAcquisitionCost(World.getChargingStations().stream()
                 .mapToDouble(ChargingStation::getPrice).sum());
-        Double tariff = config.getEnergyPriceEurPerKwh();
+        Double tariff = config.getSimulation().getEnergyPriceEurPerKwh();
         metrics.setEnergyCost(tariff == null ? Double.NaN :
                 robots.stream().mapToDouble(RobotMetrics::chargedWh).sum() / 1000.0 * tariff);
         metrics.setBatteryReplacementCost(robots.stream().mapToDouble(RobotMetrics::batteryWearEur).sum());

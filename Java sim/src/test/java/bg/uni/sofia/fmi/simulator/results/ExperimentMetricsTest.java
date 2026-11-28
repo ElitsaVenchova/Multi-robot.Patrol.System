@@ -31,7 +31,7 @@ public class ExperimentMetricsTest {
         }
         for (int t = 0; t < 6; t++) world.tick(t);
         var config = new ConfigLoader().load("configs/scenarios/base.yaml");
-        config.setEnergyPriceEurPerKwh(0.2);
+        config.getSimulation().setEnergyPriceEurPerKwh(0.2);
         var metrics = new MetricsCalculator().calculate(config);
 
         assertEquals(5, metrics.getTotalAttacks());

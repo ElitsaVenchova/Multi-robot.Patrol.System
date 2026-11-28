@@ -36,6 +36,27 @@ public class ConfigLoader {
         return new Yaml().loadAs(toYaml(value), SimulationConfig.class);
     }
 
+    /** Apply sparse section overrides before binding the effective scenario. */
+    public static SimulationConfig withOverrides(SimulationConfig base, Map<String, ?> overrides) {
+        Map<String, Object> effective = beanTree(base);
+        for (var entry : overrides.entrySet()) {
+            String section = entry.getKey();
+            Object value = entry.getValue();
+            if (value == null) continue;
+            if (value instanceof Map<?, ?> fields && effective.get(section) instanceof Map<?, ?> inherited) {
+                Map<Object, Object> merged = new LinkedHashMap<>();
+                boolean changesModel = inherited.containsKey("model") && fields.containsKey("model")
+                        && !Objects.equals(inherited.get("model"), fields.get("model"));
+                if (!changesModel) merged.putAll(inherited);
+                merged.putAll(fields);
+                effective.put(section, merged);
+            } else {
+                effective.put(section, value);
+            }
+        }
+        return new Yaml().loadAs(toYaml(effective), SimulationConfig.class);
+    }
+
     // Превръща обект в YAML-обект (Map, List, Enum) като първо се опитва да разбере типа му
     private static Object tree(Object value) {
         if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean) return value;
@@ -50,6 +71,10 @@ public class ConfigLoader {
             for (Object item : (Iterable<?>) value) result.add(tree(item));
             return result;
         }
+        return beanTree(value);
+    }
+
+    private static Map<String, Object> beanTree(Object value) {
         try {
             Map<String, Object> result = new TreeMap<>();
             for (PropertyDescriptor property : Introspector.getBeanInfo(value.getClass(), Object.class).getPropertyDescriptors()) {

@@ -7,19 +7,18 @@ import java.util.*;
 public class ExperimentConfig {
     public enum Type { PATROL_DENSITY, ATTACK_DENSITY, TCO }
     public enum SystemType { TURTLEBOT, DRONE, HYBRID }
-    private String experimentId;
-    private String baseConfig;
-    private int repetitions;
-    private Double energyPriceEurPerKwh;
-    private List<Design> designs = new ArrayList<>();
+
+    private String experimentId; //Уникален идентификатор на експеримента. Името се използва и за директорията с резултатите.
+    private String baseConfig; //Базов конфигурационен файл, който се използва за всички дизайни. Какво не е зададени като параметър в експеримента, се взима от тук.
+    private int repetitions; //Брой повторения на експеримента. Всички дизайни се изпълняват толкова пъти.
+    private List<Design> designs = new ArrayList<>(); //Дизайни, които се изпълняват в експеримента.
+
     public String getExperimentId() { return experimentId; }
     public void setExperimentId(String v) { experimentId = v; }
     public String getBaseConfig() { return baseConfig; }
     public void setBaseConfig(String v) { baseConfig = v; }
     public int getRepetitions() { return repetitions; }
     public void setRepetitions(int v) { repetitions = v; }
-    public Double getEnergyPriceEurPerKwh() { return energyPriceEurPerKwh; }
-    public void setEnergyPriceEurPerKwh(Double v) { energyPriceEurPerKwh = v; }
     public List<Design> getDesigns() { return designs; }
     public void setDesigns(List<Design> v) { designs = v; }
 
@@ -28,6 +27,7 @@ public class ExperimentConfig {
         private Type type;
         private SystemType system;
         private List<Point> points = new ArrayList<>();
+
         public String getId() { return id; }
         public void setId(String v) { id = v; }
         public Type getType() { return type; }
@@ -40,18 +40,28 @@ public class ExperimentConfig {
     public static class Point {
         private String id;
         private String resourceScenario;
+        private Map<String, Object> simulation;
+        private Map<String, Object> perimeter;
         private List<RobotConfig> robots;
         private List<ChargingStationConfig> chargingStations;
-        private Double attackProbability;
+        private Map<String, Object> patrol;
+        private Map<String, Object> attackModel;
+
         public String getId() { return id; }
         public void setId(String v) { id = v; }
         public String getResourceScenario() { return resourceScenario; }
         public void setResourceScenario(String v) { resourceScenario = v; }
+        public Map<String, Object> getSimulation() { return simulation; }
+        public void setSimulation(Map<String, Object> v) { simulation = v; }
+        public Map<String, Object> getPerimeter() { return perimeter; }
+        public void setPerimeter(Map<String, Object> v) { perimeter = v; }
         public List<RobotConfig> getRobots() { return robots; }
         public void setRobots(List<RobotConfig> v) { robots = v; }
         public List<ChargingStationConfig> getChargingStations() { return chargingStations; }
         public void setChargingStations(List<ChargingStationConfig> v) { chargingStations = v; }
-        public Double getAttackProbability() { return attackProbability; }
-        public void setAttackProbability(Double v) { attackProbability = v; }
+        public Map<String, Object> getPatrol() { return patrol; }
+        public void setPatrol(Map<String, Object> v) { patrol = v; }
+        public Map<String, Object> getAttackModel() { return attackModel; }
+        public void setAttackModel(Map<String, Object> v) { attackModel = v; }
     }
 }
