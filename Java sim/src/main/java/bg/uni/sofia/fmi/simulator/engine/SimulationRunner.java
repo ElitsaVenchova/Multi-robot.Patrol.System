@@ -40,8 +40,7 @@ public class SimulationRunner {
     public SimulationMetrics runWithResult(SimulationConfig config, boolean visualization) {
         run(config, visualization);
         // Събиране на резултатите
-        MetricsCalculator calculator = new MetricsCalculator();
-        return calculator.calculate(config);
+        return new MetricsCalculator().calculate(config);
     }
 
     // Метод за стартиране на симулацията и връщане на света (за по-нататъшен анализ)

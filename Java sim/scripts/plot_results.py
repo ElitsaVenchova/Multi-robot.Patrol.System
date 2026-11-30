@@ -1,4 +1,4 @@
-"""Generate exactly eight figures from a single complete experiment batch."""
+"""Compare drone, hybrid and ground fleets from one complete experiment batch."""
 # Генераторът създава стабилни графики за един пълен експериментален пакет.
 # Коментарите са на български, за да е по-ясна логиката на обработката.
 from pathlib import Path
@@ -12,7 +12,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-SYSTEMS = ("TURTLEBOT", "DRONE", "HYBRID")  # Поддържаните типове системи
+LABELS = {"DRONE": "Дронове", "HYBRID": "Хибридна група", "TURTLEBOT": "Наземни роботи"}
+SYSTEMS = tuple(LABELS)  # Поддържаните типове системи
 TYPES = ("PATROL_DENSITY", "ATTACK_DENSITY", "TCO")  # Поддържаните категории графики за анализа на резултатите.
 ROOT = Path(__file__).resolve().parents[1]
 NUMERIC = ( # Колони, които трябва да бъдат числени, за да се валидират статистиките на експеримента.
@@ -129,9 +130,23 @@ def validate(data):
         raise ValueError("TCO comparisons must share cost model and energy tariff")
     if tco.attack_probability_per_tick.nunique() != 1:
         raise ValueError("TCO comparisons require a fixed attack probability")
+    patrol = data[data.experiment_type == "PATROL_DENSITY"]
+    attack = data[data.experiment_type == "ATTACK_DENSITY"]
+    for scenario, rows in patrol.groupby("resource_scenario"):
+        require_matching_grid(rows, "patrol_density_robots_per_m", scenario)
+        if rows.attack_probability_per_tick.nunique() != 1:
+            raise ValueError(f"Attack probabilities differ across systems in {scenario}")
+    require_matching_grid(attack, "attack_probability_per_tick", "attack sweep")
+    if attack.resource_scenario.nunique() != 1 or attack.patrol_density_robots_per_m.nunique() != 1:
+        raise ValueError("Attack comparison requires a shared resource scenario and fleet density")
     return data
 
-# Генерира точно осем графики, съответстващи на фиксирания договор за изходните данни.
+def require_matching_grid(rows, column, comparison):
+    grids = [set(rows.loc[rows.system_type == system, column]) for system in SYSTEMS]
+    if any(grid != grids[0] for grid in grids[1:]):
+        raise ValueError(f"Systems must share the same {column} values for {comparison}")
+
+# Всяка диаграма сравнява трите типа системи.
 def generate(data, output=ROOT / "outputs" / "plots"):
     data = validate(data)
     output = Path(output)
@@ -147,31 +162,27 @@ def generate(data, output=ROOT / "outputs" / "plots"):
         figS.savefig(path)
         plt.close(figS)
         paths.append(path)
-    for i, system in enumerate(SYSTEMS, 1):
+    strategy = data.patrol_strategy.iloc[0]
+    def capture_plot(rows, x, xlabel, title, filename):
         fig, ax = plt.subplots()
-        group = data[(data.experiment_type == "PATROL_DENSITY") & (data.system_type == system)]
-        for scenario, curve in group.groupby("resource_scenario", sort=True):
-            curve = curve.sort_values("patrol_density_robots_per_m")
-            ax.errorbar(curve.patrol_density_robots_per_m, curve.mean_capture_coefficient,
-                        yerr=curve.std_capture_coefficient, marker="o", capsize=3, label=scenario)
-            for row in curve.itertuples():
-                label = "activity undefined" if pd.isna(row.mean_activity_coefficient) else f"activity={row.mean_activity_coefficient:.2f}"
-                ax.annotate(label, (row.patrol_density_robots_per_m, row.mean_capture_coefficient),
-                            xytext=(3, 7), textcoords="offset points", fontsize=7)
-        ax.set(xlabel="Patrol density (robots/m)", ylabel="Mean capture coefficient",
-               title=f"{system.title()}: patrol density (error bars: SD)")
-        save(fig, ax, f"figure_{i}_patrol_density_{system.lower()}.png")
-    for i, system in enumerate(SYSTEMS, 4):
-        fig, ax = plt.subplots()
-        curve = data[(data.experiment_type == "ATTACK_DENSITY") & (data.system_type == system)].sort_values("attack_probability_per_tick")
-        ax.errorbar(curve.attack_probability_per_tick, curve.mean_capture_coefficient,
-                    yerr=curve.std_capture_coefficient, marker="o", capsize=3, label=system.title())
-        ax.set(xlabel="Attack probability per one-minute tick", ylabel="Mean capture coefficient",
-               title=f"{system.title()}: attack intensity (error bars: SD)")
-        save(fig, ax, f"figure_{i}_attack_density_{system.lower()}.png")
+        for system in SYSTEMS:
+            curve = rows[rows.system_type == system].sort_values(x)
+            ax.errorbar(curve[x], curve.mean_capture_coefficient, yerr=curve.std_capture_coefficient,
+                        marker="o", capsize=3, label=LABELS[system])
+        ax.set(xlabel=xlabel, ylabel="Mean capture coefficient",
+               title=f"{strategy} · {title} (±SD)")
+        save(fig, ax, filename)
+
+    patrol = data[data.experiment_type == "PATROL_DENSITY"]
+    for i, (scenario, rows) in enumerate(patrol.groupby("resource_scenario", sort=True), 1):
+        capture_plot(rows, "patrol_density_robots_per_m", "Patrol density (robots/m)",
+                     scenario.replace("_", " "), f"comparison_{i}_patrol_density.png")
+    attack = data[data.experiment_type == "ATTACK_DENSITY"]
+    capture_plot(attack, "attack_probability_per_tick", "Attack probability per one-minute tick",
+                 "Attack intensity", "comparison_attack_intensity.png")
     # Both orientations reuse these exact rows, ordering, means, and SDs.
     tco = data[data.experiment_type == "TCO"]
-    for swapped, number in ((False, 7), (True, 8)):
+    for swapped in (False, True):
         fig, ax = plt.subplots()
         for system in SYSTEMS:
             curve = tco[tco.system_type == system].sort_values("mean_tco_eur")
@@ -179,17 +190,17 @@ def generate(data, output=ROOT / "outputs" / "plots"):
             cost_sd, capture_sd = curve.std_tco_eur, curve.std_capture_coefficient
             ax.errorbar(capture if swapped else cost, cost if swapped else capture,
                         xerr=capture_sd if swapped else cost_sd, yerr=cost_sd if swapped else capture_sd,
-                        marker="o", capsize=3, label=system.title())
+                        marker="o", capsize=3, label=LABELS[system])
         ax.set(xlabel="Mean capture coefficient" if swapped else "Mean TCO (EUR)",
                ylabel="Mean TCO (EUR)" if swapped else "Mean capture coefficient",
-               title="TCO and capture coefficient (error bars: SD)")
-        save(fig, ax, f"figure_{number}_{'tco_vs_capture' if swapped else 'capture_vs_tco'}.png")
+               title=f"{strategy} · TCO and capture coefficient (±SD)")
+        save(fig, ax, f"comparison_{'tco_vs_capture' if swapped else 'capture_vs_tco'}.png")
     return paths
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("summary_csv", type=Path, help="experiment_summary.csv from one complete batch")
-    parser.add_argument("--output", type=Path, default=ROOT / "outputs" / "plots")
+    parser.add_argument("--output", type=Path, help="output directory (default: plots beside the summary CSV)")
     args = parser.parse_args(argv)
     try:
         if not args.summary_csv.is_file():
@@ -199,8 +210,9 @@ def main(argv=None):
             raise ValueError("Missing batch status.txt; require a COMPLETE experiment batch")
         if status.read_text().strip() != "COMPLETE":
             raise ValueError("Experiment batch is incomplete or failed")
-        paths = generate(pd.read_csv(args.summary_csv), args.output)
-        print(f"Generated {len(paths)} figures in {args.output}")
+        output = args.output if args.output is not None else args.summary_csv.parent / "plots"
+        paths = generate(pd.read_csv(args.summary_csv), output)
+        print(f"Generated {len(paths)} figures in {output}")
     except (ValueError, OSError, KeyError) as error:
         parser.exit(1, f"Cannot generate figures: {error}\n")
     return 0

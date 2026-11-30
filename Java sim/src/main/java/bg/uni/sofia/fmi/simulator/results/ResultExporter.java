@@ -8,21 +8,17 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 import bg.uni.sofia.fmi.simulator.config.ConfigLoader;
 import bg.uni.sofia.fmi.simulator.config.RobotConfig;
-import bg.uni.sofia.fmi.simulator.config.SimulationConfig;
 import bg.uni.sofia.fmi.simulator.domain.enums.BotState;
 import bg.uni.sofia.fmi.simulator.experiments.ExperimentRunner;
 import bg.uni.sofia.fmi.simulator.util.FileUtils;
 
 // This class will handle exporting the results to a CSV file
-// It will create a file "simulation_results.csv" in the "outputs/results" directory
+// It will create a file "simulation_results.csv" in the "outputs" directory
 public class ResultExporter {
-    private static final String OUTPUT_DIR = "outputs/results/";
+    private static final String OUTPUT_DIR = "outputs/";
     private static final String FILE_NAME = "simulation_results.csv";
 
     public void export(SimulationMetrics metrics) {
@@ -50,69 +46,6 @@ public class ResultExporter {
         }
     }
 
-    public void exportWithContext(SimulationMetrics metrics, SimulationConfig config) {
-
-        FileUtils.ensureDirectoryExists(OUTPUT_DIR);
-
-        File file = new File(OUTPUT_DIR + FILE_NAME);
-        boolean fileExists = file.exists();
-
-        try (FileWriter writer = new FileWriter(file, true)) {
-
-            if (!fileExists) {
-                writer.append("patrol_model,patrol_deviation_probability,patrol_deviation_duration,");
-                writer.append("attack_model,attack_lambda,attack_duration,");
-                writer.append("total_attacks,intercepted,missed,success_rate,avg_detection_time,avg_response_time\n");
-            }
-
-            writer.append(String.valueOf(config.getPatrolModel().getModel())).append(",");
-            writer.append(String.valueOf(config.getPatrolModel().getDeviationProbability())).append(",");
-            writer.append(String.valueOf(config.getPatrolModel().getMaxDeviationDuration())).append(",");
-
-            writer.append(String.valueOf(config.getAttackModel().getModel())).append(",");
-            writer.append(String.valueOf(config.getAttackModel().getLambda())).append(",");
-            writer.append(String.valueOf(config.getAttackModel().getDuration())).append(",");
-
-            writer.append(String.valueOf(metrics.getTotalAttacks())).append(",");
-            writer.append(String.valueOf(metrics.getInterceptedAttacks())).append(",");
-            writer.append(String.valueOf(metrics.getMissedAttacks())).append(",");
-            writer.append(String.valueOf(metrics.getSuccessRate())).append(",");
-            writer.append(String.valueOf(metrics.getAverageDetectionTime())).append(",");
-            writer.append(String.valueOf(metrics.getAverageResponseTime())).append("\n");
-
-        } catch (IOException e) {
-            throw new RuntimeException("Error writing results file", e);
-        }
-    }
-
-    public void exportAggregated(AggregatedMetrics metrics,
-            String strategy,
-            double lambda) {
-
-        FileUtils.ensureDirectoryExists(OUTPUT_DIR);
-
-        File file = new File(OUTPUT_DIR + "aggregated_results.csv");
-        boolean fileExists = file.exists();
-
-        try (FileWriter writer = new FileWriter(file, true)) {
-
-            if (!fileExists) {
-                writer.append("strategy,lambda,runs,mean_success,std_success,mean_detection,std_detection\n");
-            }
-
-            writer.append(strategy).append(",");
-            writer.append(String.valueOf(lambda)).append(",");
-            writer.append(String.valueOf(metrics.getRuns())).append(",");
-            writer.append(String.valueOf(metrics.getMeanSuccessRate())).append(",");
-            writer.append(String.valueOf(metrics.getStdSuccessRate())).append(",");
-            writer.append(String.valueOf(metrics.getMeanDetectionTime())).append(",");
-            writer.append(String.valueOf(metrics.getStdDetectionTime())).append("\n");
-
-        } catch (IOException e) {
-            throw new RuntimeException("Error writing aggregated results", e);
-        }
-    }
-
     /** Отделните пакетни файлове никога не добавят данни към съществуващия CSV файл,
      предназначени за еднократно изпълнение. */
     public static final class ExperimentOutput implements AutoCloseable {
@@ -130,7 +63,7 @@ public class ResultExporter {
         ExperimentOutput(Path directory, Object plan, WriterOpener opener) throws IOException {
             this.directory = directory;
             Files.createDirectories(directory.getParent());
-            Files.createDirectory(directory); // Refuse overwrite, including incomplete batches.
+            Files.createDirectory(directory); // Refuse to overwrite, including incomplete batches.
             BufferedWriter openedRuns = null;
             try {
                 Files.writeString(directory.resolve("experiment.yaml"), ConfigLoader.toYaml(plan));
@@ -138,7 +71,6 @@ public class ResultExporter {
                 Files.writeString(directory.resolve("runtime.txt"), "java=" + System.getProperty("java.version")
                         + "\nschema=1\ntick_minutes=1\ncharging_efficiency=1\nstatistic=per_run_population_standard_deviation\n"
                         + "seed_design=shared_seed_not_aligned_random_streams\n");
-                archiveImplementation();
                 openedRuns = opener.open(directory.resolve("experiment_runs.csv"));
                 robots = opener.open(directory.resolve("experiment_robot_states.csv"));
                 runs = openedRuns;
@@ -151,30 +83,6 @@ public class ResultExporter {
                 }
                 recordFailure(failure);
                 throw failure;
-            }
-        }
-
-        private void archiveImplementation() throws IOException {
-            if (!Files.isDirectory(Path.of("src/main/java"))) {
-                return;
-            }
-            Path archive = directory.resolve("implementation.zip");
-            try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
-                List<Path> paths = new ArrayList<>();
-                for (String root : List.of("src", "scripts", "docs")) {
-                    Path pathOfRoot = Path.of(root);
-                    if (!Files.isDirectory(pathOfRoot)) continue;
-                    try (Stream<Path> walk = Files.walk(pathOfRoot)) {
-                        walk.filter(Files::isRegularFile)
-                                .filter(p -> p.toString().matches(".*\\.(java|yaml|py|txt|md)$")).forEach(paths::add);
-                    }
-                }
-                paths.add(Path.of("pom.xml"));
-                paths.sort(Comparator.comparing(Path::toString));
-                for (var path : paths) {
-                    var entry = new ZipEntry(path.toString().replace('\\', '/')); entry.setTime(0);
-                    zip.putNextEntry(entry); Files.copy(path, zip); zip.closeEntry();
-                }
             }
         }
 

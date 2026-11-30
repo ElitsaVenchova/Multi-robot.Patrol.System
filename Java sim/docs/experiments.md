@@ -1,42 +1,43 @@
 # Reproducible experiments
 
-The pipeline runs simulations, exports per-run and aggregate results, and plots eight figures.
+The pipeline runs simulations, exports per-run and aggregate results, and plots comparisons of drone, hybrid, and ground fleets from one completed batch.
 
 **Requirements:** Java 17+, Maven, Python 3.12. Run all commands from the `Java sim` project directory.
 
-**Contents:** [Quick start](#quick-start) · [Configure a batch](#configure-a-batch) · [Units and formulas](#units-and-formulas) · [State time and attack outcomes](#state-time-and-attack-outcomes) · [Results and reproduction](#results-and-reproduction) · [Known limitations](#known-limitations)
+**Contents:** [Quick start](#quick-start) · [Comparison figures](#comparison-figures) · [Configure a batch](#configure-a-batch) · [Units and formulas](#units-and-formulas) · [State time and attack outcomes](#state-time-and-attack-outcomes) · [Results and reproduction](#results-and-reproduction) · [Known limitations](#known-limitations)
 
 ## Quick start
 
 ```powershell
-mvn test
-mvn javafx:run "-Djavafx.args=-e configs/experiments/illustrative.yaml"
+mvn compile javafx:run "-Djavafx.args=-e configs/experiments/illustrative.yaml"
 python -m pip install -r scripts/requirements.txt
-python scripts/plot_results.py outputs/results/illustrative_reproducible/experiment_summary.csv
-python -m unittest discover -s scripts -p "test_*.py"
+python scripts/plot_results.py outputs/illustrative_reproducible/experiment_summary.csv
 ```
 
-`illustrative.yaml` defines 9 designs (3 experiment types × TURTLEBOT, DRONE, HYBRID) with 30 explicit parameter combinations and 3 repetitions, i.e. 90 simulations.
+`illustrative.yaml` defines 9 designs with 30 parameter combinations and 3 repetitions each, for 90 simulations. Its two patrol resource scenarios yield five PNGs in `outputs/illustrative_reproducible/plots/`.
+
+Use a new `experimentId` for each simulation batch. The runner refuses an existing batch directory, including one from a failed run.
 
 **How realistic are the inputs?**
 
 - The `*_demo*.yaml` robot models are approximations from public datasheets, not measurements. Ground robots follow TurtleBot3 Waffle Pi class hardware; drones follow a Mavic Air class quadcopter. Each file header states its source and units.
 - Station models, battery prices, cycle lives, and the electricity tariff are still **illustrative inputs**. Review them before reporting research results.
-- Drones move 300 m per tick, so use a perimeter much longer than 300 m for drone and hybrid runs.
+- The demo drones can travel up to 300 m per tick, so use a perimeter much longer than 300 m for drone and hybrid runs.
 
-### Rules for batches
+## Comparison figures
 
-- Every batch needs a new `experimentId`. Existing batch directories are refused, including failed ones.
-- The plotting script reads one batch summary and writes to `outputs/plots/` (or the directory given by `--output`).
-- Plot file names are fixed and overwritten on re-run. To keep figures, archive them with their batch or use `--output outputs/plots/<experimentId>`.
+The script reads `experiment_summary.csv` and writes PNGs to the `plots/` directory next to it. Pass `--output <directory>` to choose another destination. Rerunning the plotter overwrites files with matching names.
 
-| Figures | Files |
-|---|---|
-| 1–3 (patrol density) | `figure_1_patrol_density_turtlebot.png`, `figure_2_patrol_density_drone.png`, `figure_3_patrol_density_hybrid.png` |
-| 4–6 (attack density) | `figure_4_attack_density_turtlebot.png`, `figure_5_attack_density_drone.png`, `figure_6_attack_density_hybrid.png` |
-| 7–8 (TCO) | `figure_7_capture_vs_tco.png`, `figure_8_tco_vs_capture.png` |
+| File | X-axis | Y-axis |
+|---|---|---|
+| `comparison_<n>_patrol_density.png` | Patrol density (robots/m) | Mean capture coefficient |
+| `comparison_attack_intensity.png` | Attack probability per one-minute tick | Mean capture coefficient |
+| `comparison_capture_vs_tco.png` | Mean TCO (EUR) | Mean capture coefficient |
+| `comparison_tco_vs_capture.png` | Mean capture coefficient | Mean TCO (EUR) |
 
-Figures 7 and 8 use the same summary rows and statistics. Plotting never runs simulations.
+There is one patrol-density figure per resource scenario, numbered from 1 in alphabetical order by scenario name, plus one attack-intensity figure and two TCO figures. Patrol density is the total robot count divided by the perimeter length in meters.
+
+Each chart uses Bulgarian labels for the three fleets and shows the patrol strategy in the title. The two TCO charts use the same summary rows and statistics with the axes swapped. Error bars show population standard deviations (SDs) for each plotted mean.
 
 ## Configure a batch
 
@@ -83,40 +84,36 @@ designs:
         simulation: { energyPriceEurPerKwh: 0.30 }
 ```
 
-The existing plotter requires the full design grid and common patrol strategy and parameters, attack model and lifetime, and other simulation controls across the summary. TCO points must also share the tariff and lambda. Each variant above changes a different required control, so none of these four points can be compared together in the existing plots. Use the exported rows to inspect this runner example.
+This example demonstrates point overrides. Use the exported rows to inspect the results. A plottable batch needs the full design grid and shared controls described below.
 
 ### Defining variants
 
 - Define resource variants with the existing robot and station YAML models. Battery capacity and price may differ between variants; station models define slots and power.
 - Hybrid points give both ground and drone counts.
-- The runner rejects invalid compositions, attack sweeps that change anything except attack probability, and patrol sweeps that change model proportions or other settings within a resource scenario.
-- Patrol and TCO designs keep attack probability fixed.
+- For a comparable attack sweep, change attack probability while holding the fleet composition and resource configuration constant within each system.
+- For a comparable patrol sweep, keep fleet proportions and the resource configuration fixed within each resource scenario as fleet size varies.
 
-### Running a subset
+### Design grid for plotting
 
-The runner can execute a subset of designs during development. Plotting all eight figures requires:
+The runner can execute a subset of designs during development. The plotter requires one design for every combination of experiment type and fleet type.
 
-- one design per type/system combination;
-- at least two density points for each of at least two resource scenarios;
-- at least two attack probabilities per system;
-- at least two TCO configurations per system.
-
-Plot validation rejects mixed batches, duplicate summaries, missing groups, differing duration/perimeter/patrol/attack-lifetime controls, and undefined capture points.
+| Design type | Requirements for plotting |
+|---|---|
+| `PATROL_DENSITY` | Use at least two shared resource scenarios and at least two distinct patrol densities. Every scenario and fleet must use the same density values. Keep attack probability fixed across all patrol-density rows. |
+| `ATTACK_DENSITY` | Use the same resource scenario and patrol density for all fleets. Sweep the same set of at least two distinct attack probabilities for each fleet. |
+| `TCO` | Include at least two configurations per fleet. Share one attack probability, cost model, and electricity tariff across all TCO rows. Mean TCO, TCO SD, and the tariff must be finite and non-negative. |
 
 ### Patrol algorithms
 
-Batches support **AsyncPatrol only**. Preparation rejects PhasePatrol, CounterPhasePatrol, RingPatrol, EncounterPatrol, and unknown names before creating any output.
-
-- The first three are movement placeholders.
-- EncounterPatrol moves independently after initial deployment. Negotiation, redistribution on encounters, and rearm-policy execution are not connected to the simulation loop, so recording its runs as encounter-negotiation results would be misleading.
-- Single-simulation strategy selection is unchanged.
+Use a single patrol strategy per plotted batch. The project includes `fleet_study_async.yaml` for `AsyncPatrol` and `fleet_study_encounter.yaml` for `EncounterPatrol`. Run and plot each plan using its own summary CSV.
 
 ### Plot input checks
 
-- `status.txt` beside the summary must contain `COMPLETE`.
-- Deviation probability, deviation duration, rearm policy, and charge threshold must be defined on every row and constant across the summary. Missing or differing values are rejected.
-- Older completed summaries that lack some of these columns are still accepted, but a warning names the missing controls and states that comparability is not fully validated.
-- Programmatic `generate(data)` calls work without a status file.
+- The CLI requires a schema-version 1 summary from one batch and a sibling `status.txt` containing `COMPLETE`. Each design and point ID pair must be unique.
+- Every point must have at least one run with defined capture and finite capture mean and SD. Individual runs with undefined capture are excluded from those statistics.
+- Keep simulation duration, perimeter type and length, patrol strategy, and attack duration constant across the summary. Use `PoissonAttack` and the `intercepted_over_resolved` capture definition throughout.
+- When the deviation probability, maximum deviation duration, rearm policy, or charge threshold column is present, every row must contain the same value. Older summaries that omit any of these columns produce a warning about comparability.
+- Programmatic `generate(data, output)` calls validate the summary data directly and bypass the CLI status check. Omitting `output` in this API writes to the project’s `outputs/plots/`.
 
 ## Units and formulas
 
@@ -164,7 +161,7 @@ TCO = robotAcquisitionEur + stationAcquisitionEur + energyEur + batteryReplaceme
 ```
 
 - Wear is fractional depreciation, so it accrues before any whole battery is replaced.
-- TCO designs require explicit tariffs, battery prices, and cycle lives. Other runs may omit them; unavailable cost terms are exported as empty fields.
+- To produce finite TCO results for plotting, specify the electricity tariff, battery replacement prices, and cycle lives. The exporter writes unavailable cost terms as empty fields.
 - TCO excludes maintenance, staffing, financing, and non-battery replacements.
 
 ## State time and attack outcomes
@@ -189,7 +186,7 @@ activityCoefficient = sum(robot PATROLLING minutes) / sum(robot non-PATROLLING m
 
 - It is a ratio of sums, not a mean of per-robot ratios, and it can exceed one.
 - It is undefined when there is no non-patrol time.
-- Figures label curves by resource scenario and annotate the mean measured activity at each point.
+- The summary retains the mean activity coefficient for analysis in the CSV.
 
 ### Attack outcomes
 
@@ -214,7 +211,7 @@ captureCoefficient = intercepted / (intercepted + missed)
 
 ### Output files
 
-Each `outputs/results/<experimentId>/` directory contains:
+Each `outputs/<experimentId>/` directory contains:
 
 | File | Content |
 |---|---|
@@ -223,9 +220,7 @@ Each `outputs/results/<experimentId>/` directory contains:
 | `experiment_robot_states.csv` | One row per robot per run: time in each state, battery throughput, equivalent discharge cycles, wear cost |
 | `configs/<designId>/<pointId>/run-<index>.yaml` | Resolved scenario snapshots with robot/station models, cost settings, and the actual run seed |
 | `experiment.yaml`, `runtime.txt`, `status.txt` | Plan, runtime and statistical assumptions, batch completion status (the plotting script rejects incomplete or failed batches) |
-| `implementation.zip` | Source, model YAML, plotting scripts, documentation, and Maven configuration (when launched from the project source directory) |
-
-Archive `implementation.zip` with the results. If you launch only a packaged binary elsewhere, keep that binary and its source revision separately.
+| `plots/` | Comparison PNGs after running the plotting CLI with its default output directory |
 
 ### Seeds
 
@@ -236,10 +231,10 @@ Archive `implementation.zip` with the results. If you launch only a packaged bin
 ### Reproducing a run
 
 ```powershell
-mvn javafx:run "-Djavafx.args=-r outputs/results/illustrative_reproducible/configs/tco_turtlebot/p0/run-1.yaml"
+mvn javafx:run "-Djavafx.args=-r outputs/illustrative_reproducible/configs/tco_turtlebot/p0/run-1.yaml"
 ```
 
-Snapshot loading from the filesystem uses the embedded model definitions, not later classpath revisions. Reproduction still requires the same implementation; the source archive and pinned Maven/Python dependencies provide that provenance.
+Snapshot loading from the filesystem uses the embedded model definitions. Keep the matching source revision or build with the results so you can rerun the snapshot with the same implementation.
 
 ### Statistics
 
@@ -264,4 +259,4 @@ The pipeline checks preserve current simulation behavior. These pre-existing iss
 - charging-selection units and multi-slot waiting estimates;
 - circular Async patrol direction and section allocation.
 
-Exported state and energy totals alone cannot attribute a run's battery-exhaustion time to a specific cause. None of these issues are corrected by the experiment/export validation changes. Encounter negotiation and the placeholder patrol/attack algorithms also remain separate feature work.
+Exported state and energy totals alone cannot attribute a run's battery-exhaustion time to a specific cause.

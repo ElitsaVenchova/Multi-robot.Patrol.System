@@ -36,7 +36,8 @@ public class ConfigLoader {
         return new Yaml().loadAs(toYaml(value), SimulationConfig.class);
     }
 
-    /** Apply sparse section overrides before binding the effective scenario. */
+    /** Apply sparse section overrides before binding the effective scenario.
+     *  Използва се при експериментите. */
     public static SimulationConfig withOverrides(SimulationConfig base, Map<String, ?> overrides) {
         Map<String, Object> effective = beanTree(base);
         for (var entry : overrides.entrySet()) {

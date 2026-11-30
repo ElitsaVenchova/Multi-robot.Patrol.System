@@ -1,0 +1,556 @@
+# Matched patrol study. All robot and station specifications come from the demo scenario and its model files.
+# Fleet sizes are total robot counts. HYBRID uses equal numbers of both models.
+# Ten repetitions per point use seeds 42 through 51.
+experimentId: fleet_study_encounter
+baseConfig: configs/scenarios/experiment_demo.yaml
+repetitions: 10
+designs:
+
+  - id: patrol_density_turtlebot
+    type: PATROL_DENSITY
+    system: TURTLEBOT
+    points:
+      - id: fleet_02_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_04_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_06_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 6}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_08_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 8}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_10_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 10}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_12_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 12}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_02_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 2}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_04_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 4}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_06_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 6}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_08_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 8}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_10_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 10}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_12_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 12}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+
+  - id: patrol_density_drone
+    type: PATROL_DENSITY
+    system: DRONE
+    points:
+      - id: fleet_02_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_04_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_06_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 6}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_08_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 8}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_10_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 10}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_12_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 12}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_02_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo_large, count: 2}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_04_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo_large, count: 4}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_06_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo_large, count: 6}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_08_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo_large, count: 8}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_10_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo_large, count: 10}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_12_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo_large, count: 12}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+
+  - id: patrol_density_hybrid
+    type: PATROL_DENSITY
+    system: HYBRID
+    points:
+      - id: fleet_02_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 1}, {model: drone_demo, count: 1}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_04_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_06_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 3}, {model: drone_demo, count: 3}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_08_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 4}, {model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_10_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 5}, {model: drone_demo, count: 5}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_12_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 6}, {model: drone_demo, count: 6}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_02_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 1}, {model: drone_demo_large, count: 1}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_04_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 2}, {model: drone_demo_large, count: 2}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_06_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 3}, {model: drone_demo_large, count: 3}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_08_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 4}, {model: drone_demo_large, count: 4}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_10_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 5}, {model: drone_demo_large, count: 5}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+      - id: fleet_12_resource_2
+        resourceScenario: larger_batteries_two_fast_stations
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo_large, count: 6}, {model: drone_demo_large, count: 6}]
+        chargingStations: [{model: fast_station, x: 50}, {model: fast_station, x: 150}]
+
+  - id: attack_density_turtlebot
+    type: ATTACK_DENSITY
+    system: TURTLEBOT
+    points:
+      - id: lambda_0_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.1}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_2
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.2}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_3
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_4
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.4}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_5
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.5}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_6
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.6}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+
+  - id: attack_density_drone
+    type: ATTACK_DENSITY
+    system: DRONE
+    points:
+      - id: lambda_0_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.1}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_2
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.2}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_3
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_4
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.4}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_5
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.5}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_6
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.6}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+
+  - id: attack_density_hybrid
+    type: ATTACK_DENSITY
+    system: HYBRID
+    points:
+      - id: lambda_0_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.1}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_2
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.2}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_3
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_4
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.4}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_5
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.5}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: lambda_0_6
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.6}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+
+  - id: tco_turtlebot
+    type: TCO
+    system: TURTLEBOT
+    points:
+      - id: fleet_02_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_04_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_06_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 6}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_08_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 8}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_10_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 10}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_12_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 12}]
+        chargingStations: [{model: cheap_station, x: 100}]
+
+  - id: tco_drone
+    type: TCO
+    system: DRONE
+    points:
+      - id: fleet_02_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_04_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_06_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 6}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_08_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 8}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_10_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 10}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_12_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: drone_demo, count: 12}]
+        chargingStations: [{model: cheap_station, x: 100}]
+
+  - id: tco_hybrid
+    type: TCO
+    system: HYBRID
+    points:
+      - id: fleet_02_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 1}, {model: drone_demo, count: 1}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_04_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 2}, {model: drone_demo, count: 2}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_06_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 3}, {model: drone_demo, count: 3}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_08_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 4}, {model: drone_demo, count: 4}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_10_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 5}, {model: drone_demo, count: 5}]
+        chargingStations: [{model: cheap_station, x: 100}]
+      - id: fleet_12_resource_1
+        resourceScenario: smaller_batteries_one_slow_station
+        simulation: {seed: 42}
+        patrol: {model: EncounterPatrol, deviationProbability: 0.07, maxDeviationDuration: 20}
+        attackModel: {lambda: 0.3}
+        robots: [{model: turtlebot_demo, count: 6}, {model: drone_demo, count: 6}]
+        chargingStations: [{model: cheap_station, x: 100}]

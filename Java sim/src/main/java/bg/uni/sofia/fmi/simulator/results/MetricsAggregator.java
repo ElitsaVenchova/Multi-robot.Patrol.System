@@ -40,7 +40,7 @@ public class MetricsAggregator {
         v.put("charged_wh", m.getRobots().stream().mapToDouble(RobotMetrics::chargedWh).sum());
         v.put("discharged_wh", m.getRobots().stream().mapToDouble(RobotMetrics::dischargedWh).sum());
         v.put("equivalent_discharge_cycles", m.getRobots().stream().mapToDouble(RobotMetrics::equivalentDischargeCycles).sum());
-        for (var state : BotState.values())
+        for (BotState state : BotState.values())
             v.put(state.name().toLowerCase(Locale.ROOT) + "_min", (double) m.getRobots().stream()
                     .mapToLong(r -> r.stateMinutes().getOrDefault(state, 0L)).sum());
         return v;
@@ -48,7 +48,7 @@ public class MetricsAggregator {
 
     public List<ExperimentSummary> aggregateExperiments(List<ExperimentRunner.CompletedRun> runs) {
         Map<String, List<ExperimentRunner.CompletedRun>> groups = new LinkedHashMap<>();
-        for (var run : runs) {
+        for (ExperimentRunner.CompletedRun run : runs) {
             var c = run.context();
             var config = c.configuration(); config.getSimulation().setSeed(0L);
             String key = List.of(c.experimentId(), c.designId(), c.type(), c.system(), c.pointId(), c.resourceScenario()).toString()
@@ -64,29 +64,5 @@ public class MetricsAggregator {
             summaries.add(new ExperimentSummary(group.get(0).context(), group.size(), Collections.unmodifiableMap(stats)));
         }
         return List.copyOf(summaries);
-    }
-
-    public AggregatedMetrics aggregate(List<SimulationMetrics> metricsList) {
-        AggregatedMetrics result = new AggregatedMetrics();
-        int n = metricsList.size();
-        result.setRuns(n);
-        if (n == 0) return result;
-        List<Double> successRates = new ArrayList<>(n);
-        List<Double> detectionTimes = new ArrayList<>(n);
-        for (SimulationMetrics m : metricsList) {
-            successRates.add(m.getSuccessRate());
-            detectionTimes.add(m.getAverageDetectionTime());
-        }
-        // ---- Means ----
-        double meanSuccess = MathUtils.mean(successRates);
-        double meanDetection = MathUtils.mean(detectionTimes);
-        result.setMeanSuccessRate(meanSuccess);
-        result.setMeanDetectionTime(meanDetection);
-        // ---- Standard deviation ----
-        double stdSuccess = MathUtils.std(successRates, meanSuccess);
-        double stdDetection = MathUtils.std(detectionTimes, meanDetection);
-        result.setStdSuccessRate(stdSuccess);
-        result.setStdDetectionTime(stdDetection);
-        return result;
     }
 }

@@ -31,7 +31,6 @@ public class ExperimentExportTest {
         plan.setRepetitions(1);
         var design = new ExperimentConfig.Design();
         design.setId("charging");
-        design.setType(ExperimentConfig.Type.TCO);
         design.setSystem(ExperimentConfig.SystemType.TURTLEBOT);
         var expectedPrices = Map.of("inherited", 0.25, "overridden", 0.30, "zero", 0.0);
         var points = new ArrayList<ExperimentConfig.Point>();

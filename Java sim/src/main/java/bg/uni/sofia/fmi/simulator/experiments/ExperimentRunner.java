@@ -6,7 +6,6 @@ import bg.uni.sofia.fmi.simulator.factory.StrategyFactory;
 import bg.uni.sofia.fmi.simulator.results.MetricsAggregator;
 import bg.uni.sofia.fmi.simulator.results.ResultExporter;
 import bg.uni.sofia.fmi.simulator.results.SimulationMetrics;
-import bg.uni.sofia.fmi.simulator.util.MathUtils;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
@@ -20,7 +19,7 @@ public class ExperimentRunner {
 
     //Това се вика от main за изпълнение
     public void runExperiments(String path) {
-        runBatch(ConfigLoader.read(path, ExperimentConfig.class), Path.of("outputs/results"));
+        runBatch(ConfigLoader.read(path, ExperimentConfig.class), Path.of("outputs"));
     }
     //Изпълнява експериментите в пакет
     public Path runBatch(ExperimentConfig plan, Path root) {
@@ -39,18 +38,17 @@ public class ExperimentRunner {
         logger.fine("Completed experiment batch: " + directory);
         return directory;
     }
-    //Генерира различните конфигурации за експеримента
+    //Генерира различните конфигурации за експеримента като от базовата конфигурация презаписва само зададените параметри
     public List<PreparedRun> prepare(ExperimentConfig plan) {
         SimulationConfig base = new ConfigLoader().load(plan.getBaseConfig());
         List<PreparedRun> result = new ArrayList<>();
         for (ExperimentConfig.Design design : plan.getDesigns()) {
-            Double fixedProbability = null;
             for (ExperimentConfig.Point point : design.getPoints()) {
+                //Взима конфигурацията на експеримента като презаписва само зададените параметри
                 SimulationConfig config = effectiveConfiguration(base, point);
                 SchemaValidator.validate(config);
                 StrategyFactory.createPatrol(config.getPatrolModel());
                 StrategyFactory.createAttack(config.getAttackModel());
-                Double p = config.getAttackModel().getLambda();
                 //Зарежда конфигурациите на роботите
                 for (RobotConfig robot : config.getRobots()) {
                     RobotModelConfig model = config.getRobotModels().get(robot.getModel());
@@ -64,17 +62,6 @@ public class ExperimentRunner {
                         config.getStationModels().put(station.getModel(), new ChargingStationModelLoader().load(station.getModel()));
                     SchemaValidator.validateStationModel(config.getStationModels().get(station.getModel()));
                 }
-                if (design.getType() != ExperimentConfig.Type.ATTACK_DENSITY) {
-                    if (fixedProbability == null) fixedProbability = p;
-                }
-                if (design.getType() != ExperimentConfig.Type.TCO) {
-                    SimulationConfig controlled = ConfigLoader.copy(config); controlled.getSimulation().setSeed(0L);
-                    if (design.getType() == ExperimentConfig.Type.ATTACK_DENSITY) controlled.getAttackModel().setLambda(0.0);
-                    else {
-                        int divisor = controlled.getRobots().stream().mapToInt(RobotConfig::getCount).reduce(0, MathUtils::gcd);
-                        for (RobotConfig robot : controlled.getRobots()) robot.setCount(robot.getCount() / divisor);
-                    }
-                }
                 long master = config.getSimulation().getSeed();
                 for (int i = 0; i < plan.getRepetitions(); i++) {
                     long seed = Math.addExact(master, i);
@@ -87,6 +74,7 @@ public class ExperimentRunner {
         return List.copyOf(result);
     }
 
+    //Презаписва само зададените параметри
     private static SimulationConfig effectiveConfiguration(SimulationConfig base, ExperimentConfig.Point point) {
         Map<String, Object> overrides = new LinkedHashMap<>();
         overrides.put("simulation", point.getSimulation());
