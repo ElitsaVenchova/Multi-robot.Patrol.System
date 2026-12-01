@@ -12,6 +12,4 @@ public record RobotMetrics(long id, String name, String type, Map<BotState, Long
     public long patrolMinutes() { return stateMinutes.getOrDefault(BotState.PATROLLING, 0L); }
     //Общо време на действие на патрола
     public long totalMinutes() { return stateMinutes.values().stream().mapToLong(Long::longValue).sum(); }
-    //Време в определено състояние
-    public long getStateMinutes(BotState state) { return stateMinutes.getOrDefault(state, 0L); }
 }

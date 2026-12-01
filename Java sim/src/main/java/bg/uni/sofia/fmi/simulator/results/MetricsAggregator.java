@@ -3,7 +3,6 @@ package bg.uni.sofia.fmi.simulator.results;
 import bg.uni.sofia.fmi.simulator.config.ConfigLoader;
 import bg.uni.sofia.fmi.simulator.domain.enums.BotState;
 import bg.uni.sofia.fmi.simulator.experiments.ExperimentRunner;
-import bg.uni.sofia.fmi.simulator.util.MathUtils;
 
 import java.util.*;
 
@@ -40,6 +39,7 @@ public class MetricsAggregator {
         v.put("charged_wh", m.getRobots().stream().mapToDouble(RobotMetrics::chargedWh).sum());
         v.put("discharged_wh", m.getRobots().stream().mapToDouble(RobotMetrics::dischargedWh).sum());
         v.put("equivalent_discharge_cycles", m.getRobots().stream().mapToDouble(RobotMetrics::equivalentDischargeCycles).sum());
+        //За всяко състояние на робота колко минути е прекарал в него
         for (BotState state : BotState.values())
             v.put(state.name().toLowerCase(Locale.ROOT) + "_min", (double) m.getRobots().stream()
                     .mapToLong(r -> r.stateMinutes().getOrDefault(state, 0L)).sum());
@@ -51,7 +51,7 @@ public class MetricsAggregator {
         for (ExperimentRunner.CompletedRun run : runs) {
             var c = run.context();
             var config = c.configuration(); config.getSimulation().setSeed(0L);
-            String key = List.of(c.experimentId(), c.designId(), c.type(), c.system(), c.pointId(), c.resourceScenario()).toString()
+            String key = List.of(c.experimentId(), c.designId(), c.type(), c.system(), c.pointId(), c.resourceScenario())
                     + ConfigLoader.toYaml(config);
             groups.computeIfAbsent(key, k -> new ArrayList<>()).add(run);
         }

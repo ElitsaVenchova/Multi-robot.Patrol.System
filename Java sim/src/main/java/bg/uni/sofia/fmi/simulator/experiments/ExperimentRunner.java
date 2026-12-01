@@ -30,9 +30,10 @@ public class ExperimentRunner {
             for (ExperimentRunner.PreparedRun run : prepared) {
                 //Изпълняване на симулацията с подготвеното изпълнение
                 ExperimentRunner.CompletedRun result = new CompletedRun(run, new SimulationRunner().runWithResult(run.configuration(), false));
-                output.write(result);
+                output.write(result);//Записва информацията за изпълнението: config, реален contex и състояния на роботите
                 completed.add(result);
             }
+            //Записване агрегираните резулатите от изпълнението на експеримента в csv файла experiment_summary.csv
             output.finish(new MetricsAggregator().aggregateExperiments(completed));
         } catch (IOException e) { throw new IllegalArgumentException("Cannot write experiment batch " + directory, e); }
         logger.fine("Completed experiment batch: " + directory);
@@ -90,9 +91,7 @@ public class ExperimentRunner {
     public record PreparedRun(String experimentId, String designId, ExperimentConfig.Type type,
                               ExperimentConfig.SystemType system, String pointId, String resourceScenario,
                               int repetition, long masterSeed, long seed, String configurationYaml) {
-        public SimulationConfig configuration() {
-            return new Yaml().loadAs(configurationYaml, SimulationConfig.class);
-        }
+        public SimulationConfig configuration() { return new Yaml().loadAs(configurationYaml, SimulationConfig.class); }
     }
     public record CompletedRun(PreparedRun context, SimulationMetrics metrics) { }
 }
