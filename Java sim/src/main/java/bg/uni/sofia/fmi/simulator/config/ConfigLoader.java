@@ -31,10 +31,6 @@ public class ConfigLoader {
     }
     /** Plain YAML without Java object tags. */
     public static String toYaml(Object value) { return new Yaml().dump(tree(value)); }
-    // Копира конфигурацията
-    public static SimulationConfig copy(SimulationConfig value) {
-        return new Yaml().loadAs(toYaml(value), SimulationConfig.class);
-    }
 
     /** Apply sparse section overrides before binding the effective scenario.
      *  Използва се при експериментите. */
