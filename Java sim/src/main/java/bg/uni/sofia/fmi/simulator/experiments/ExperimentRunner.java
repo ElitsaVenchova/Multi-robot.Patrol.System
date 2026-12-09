@@ -48,7 +48,7 @@ public class ExperimentRunner {
                 //Взима конфигурацията на експеримента като презаписва само зададените параметри
                 SimulationConfig config = effectiveConfiguration(base, point);
                 SchemaValidator.validate(config);
-                StrategyFactory.createPatrol(config.getPatrolModel());
+                StrategyFactory.createPatrol(config.getPatrol());
                 StrategyFactory.createAttack(config.getAttackModel());
                 //Зарежда конфигурациите на роботите
                 for (RobotConfig robot : config.getRobots()) {
@@ -82,8 +82,7 @@ public class ExperimentRunner {
         overrides.put("perimeter", point.getPerimeter());
         overrides.put("robots", point.getRobots());
         overrides.put("chargingStations", point.getChargingStations());
-        // The standalone bean accepts "patrol" on input and serializes it as "patrolModel".
-        overrides.put("patrolModel", point.getPatrol());
+        overrides.put("patrol", point.getPatrol());
         overrides.put("attackModel", point.getAttackModel());
         return ConfigLoader.withOverrides(base, overrides);
     }

@@ -24,14 +24,14 @@ public class SchemaValidator {
             throw new IllegalArgumentException("At least one robot must be defined");
         }
 
-        if (config.getPatrolModel() == null) {
+        if (config.getPatrol() == null) {
             throw new IllegalArgumentException("Patrol model must be specified");
         }
 
         if (config.getAttackModel() == null) {
             throw new IllegalArgumentException("Attack model must be specified");
         }
-        if (config.getPatrolModel().getEncounterRearmPolicy() == null) {
+        if (config.getPatrol().getEncounterRearmPolicy() == null) {
             throw new IllegalArgumentException("Encounter rearm policy cannot be null");
         }
         if (config.getPerimeter() == null || config.getPerimeter().getSize() <= 0)
@@ -56,9 +56,9 @@ public class SchemaValidator {
             throw new IllegalArgumentException("PoissonAttack lambda must be a probability in [0,1] per tick");
         Integer duration = config.getAttackModel().getDuration();
         if (duration != null && duration < 0) throw new IllegalArgumentException("Attack duration cannot be negative");
-        nonNegative(config.getPatrolModel().getDeviationProbability(), "deviation probability");
-        if (config.getPatrolModel().getDeviationProbability() > 1 || (config.getPatrolModel().getDeviationProbability() > 0
-                && config.getPatrolModel().getMaxDeviationDuration() <= 0))
+        nonNegative(config.getPatrol().getDeviationProbability(), "deviation probability");
+        if (config.getPatrol().getDeviationProbability() > 1 || (config.getPatrol().getDeviationProbability() > 0
+                && config.getPatrol().getMaxDeviationDuration() <= 0))
             throw new IllegalArgumentException("Invalid patrol deviation parameters");
     }
 

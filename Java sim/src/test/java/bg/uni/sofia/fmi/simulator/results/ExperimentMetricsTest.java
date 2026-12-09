@@ -47,8 +47,8 @@ public class ExperimentMetricsTest {
         assertEquals(1L, (long) metrics.getRobots().get(1).stateMinutes().get(BotState.PATROLLING));
         assertEquals(6, metrics.getRobots().get(0).totalMinutes());
         assertEquals(6, metrics.getRobots().get(1).totalMinutes());
-        assertEquals(300, metrics.getRobotAcquisitionCost(), 0);
-        assertEquals(40, metrics.getStationAcquisitionCost(), 0);
+        assertEquals(300, metrics.getRobotsCost(), 0);
+        assertEquals(40, metrics.getStationsCost(), 0);
         assertEquals(0.006, metrics.getEnergyCost(), 1e-12);
         assertEquals(0.15, metrics.getBatteryReplacementCost(), 1e-12);
         assertEquals(340.156, metrics.getTco(), 1e-12);

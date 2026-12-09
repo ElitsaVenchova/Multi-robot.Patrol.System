@@ -129,7 +129,7 @@ public class ExperimentExportTest {
         var first = new SimulationMetrics();
         first.setTotalAttacks(10); first.setInterceptedAttacks(2); first.setMissedAttacks(3); first.setActiveAttacks(5);
         first.setCaptureCoefficient(0.4); first.setAverageDetectionTime(3); first.setActivityCoefficient(3);
-        first.setRobotAcquisitionCost(2000); first.setStationAcquisitionCost(1000);
+        first.setRobotsCost(2000); first.setStationsCost(1000);
         first.setEnergyCost(0.0075); first.setBatteryReplacementCost(0.15);
         first.setRobots(List.of(
                 new RobotMetrics(1, "first, \"quoted\"\nrobot", "GROUND", Map.of(BotState.PATROLLING, 6L,
@@ -137,7 +137,7 @@ public class ExperimentExportTest {
                 new RobotMetrics(2, "second", "GROUND", Map.of(BotState.PATROLLING, 6L,
                         BotState.GOING_TO_CHARGE, 2L), 20, 50, 0.5, 0.1)));
         var second = new SimulationMetrics(); second.setAverageDetectionTime(Double.NaN);
-        second.setRobotAcquisitionCost(2000); second.setStationAcquisitionCost(1000);
+        second.setRobotsCost(2000); second.setStationsCost(1000);
         second.setRobots(List.of(
                 new RobotMetrics(1, "first", "GROUND", Map.of(BotState.WAITING_FOR_CHARGE, 8L), 0, 0, 0, Double.NaN),
                 new RobotMetrics(2, "second", "GROUND", Map.of(BotState.WAITING_FOR_CHARGE, 8L), 0, 0, 0, Double.NaN)));
@@ -291,10 +291,10 @@ public class ExperimentExportTest {
             var metrics = new SimulationRunner().runWithResult(config, false);
             assertEquals(config.getRobots().stream().mapToInt(RobotConfig::getCount).sum(), metrics.getRobots().size());
             double robotCost = config.getRobots().stream().mapToDouble(r -> r.getCount() * config.getRobotModels().get(r.getModel()).getPrice()).sum();
-            assertEquals(robotCost, metrics.getRobotAcquisitionCost(), 0);
+            assertEquals(robotCost, metrics.getRobotsCost(), 0);
             double wear = metrics.getRobots().stream().mapToDouble(RobotMetrics::batteryWearEur).sum();
             assertEquals(wear, metrics.getBatteryReplacementCost(), 0);
-            assertEquals(robotCost + metrics.getStationAcquisitionCost() + metrics.getEnergyCost() + wear, metrics.getTco(), 1e-12);
+            assertEquals(robotCost + metrics.getStationsCost() + metrics.getEnergyCost() + wear, metrics.getTco(), 1e-12);
         }
         assertEquals(3, systems.size());
     }

@@ -6,7 +6,7 @@ simulation:
 
 perimeter:
   size: 1000
-  type: LINEAR
+  type: CIRCUlAR
 
 robots:
   - model: turtlebot_pi
@@ -23,7 +23,7 @@ chargingStations:
     x: 666.0
 
 patrol:
-  model: EncounterPatrol
+  model: AsyncPatrol
   deviationProbability: 0.07
   maxDeviationDuration: 20
 

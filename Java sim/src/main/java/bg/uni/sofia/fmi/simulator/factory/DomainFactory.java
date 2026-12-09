@@ -55,7 +55,7 @@ public class DomainFactory {
             for (int i = 0; i < robotConfig.getCount(); i++) {
                 long id = IdGenerator.nextId();
                 // Създаване на стратегиите за патрулиране
-                PatrolModel patrolModel = StrategyFactory.createPatrol(config.getPatrolModel());
+                PatrolModel patrolModel = StrategyFactory.createPatrol(config.getPatrol());
                 // Геометричната начална позиция е локална за този свят;
                 // глобалният ID служи само за идентификация и логване.
                 bots.add(createBot(id, model, config.getSimulation().getChargeThreshold(), patrolModel));

@@ -31,8 +31,8 @@ public class MetricsCalculator {
         long total = robots.stream().mapToLong(RobotMetrics::totalMinutes).sum();
         long nonPatrol = total - patrol;
         metrics.setActivityCoefficient(nonPatrol == 0 ? Double.NaN : (double) patrol / nonPatrol);
-        metrics.setRobotAcquisitionCost(World.getBots().stream().mapToDouble(Bot::getPrice).sum());
-        metrics.setStationAcquisitionCost(World.getChargingStations().stream()
+        metrics.setRobotsCost(World.getBots().stream().mapToDouble(Bot::getPrice).sum());
+        metrics.setStationsCost(World.getChargingStations().stream()
                 .mapToDouble(ChargingStation::getPrice).sum());
         Double tariff = config.getSimulation().getEnergyPriceEurPerKwh();
         metrics.setEnergyCost(tariff == null ? Double.NaN :

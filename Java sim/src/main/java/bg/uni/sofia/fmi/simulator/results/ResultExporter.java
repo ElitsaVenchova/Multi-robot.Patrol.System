@@ -172,10 +172,10 @@ public class ResultExporter {
             row.put("point_id", r.pointId());
             row.put("resource_scenario", r.resourceScenario());
             row.put("master_seed", r.masterSeed());
-            row.put("patrol_strategy", config.getPatrolModel().getModel());
-            row.put("patrol_deviation_probability", config.getPatrolModel().getDeviationProbability());
-            row.put("patrol_max_deviation_duration_min", config.getPatrolModel().getMaxDeviationDuration());
-            row.put("encounter_rearm_policy", config.getPatrolModel().getEncounterRearmPolicy());
+            row.put("patrol_strategy", config.getPatrol().getModel());
+            row.put("patrol_deviation_probability", config.getPatrol().getDeviationProbability());
+            row.put("patrol_max_deviation_duration_min", config.getPatrol().getMaxDeviationDuration());
+            row.put("encounter_rearm_policy", config.getPatrol().getEncounterRearmPolicy());
             row.put("charge_threshold_wh", config.getSimulation().getChargeThreshold());
             row.put("robot_configuration", config.getRobots().stream().map(b ->
                     b.getModel() + ":" + b.getCount()).collect(Collectors.joining(";")));

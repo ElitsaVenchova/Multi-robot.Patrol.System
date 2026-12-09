@@ -37,10 +37,10 @@ public class MetricsAggregator {
         v.put("missed_attacks", (double) m.getMissedAttacks());
         v.put("active_attacks", (double) m.getActiveAttacks());
         v.put("resolved_attacks", (double) m.getInterceptedAttacks() + m.getMissedAttacks());
-        v.put("robot_acquisition_eur", m.getRobotAcquisitionCost());
-        v.put("station_acquisition_eur", m.getStationAcquisitionCost());
-        v.put("energy_eur", m.getEnergyCost());
-        v.put("battery_replacement_eur", m.getBatteryReplacementCost());
+        v.put("robots_cost_eur", m.getRobotsCost());
+        v.put("stations_cost_eur", m.getStationsCost());
+        v.put("energy_cost_eur", m.getEnergyCost());
+        v.put("battery_replacement_cost_eur", m.getBatteryReplacementCost());
         v.put("tco_eur", m.getTco());
         v.put("charged_wh", m.getRobots().stream().mapToDouble(RobotMetrics::chargedWh).sum());
         v.put("discharged_wh", m.getRobots().stream().mapToDouble(RobotMetrics::dischargedWh).sum());
