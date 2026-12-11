@@ -1,4 +1,5 @@
-# Calibrated to a small commercial quadcopter (DJI Mavic Air class, approximate).
+# Patrol simulation profile with DJI Mavic 3T thermal camera geometry.
+# Battery, motion and radio parameters are experimental fleet assumptions.
 name: Drone
 type: DRONE
 maxSpeed: 300 # m/min (5 m/s cruise)
@@ -9,12 +10,14 @@ battery:
   cycleLife: 300 # equivalent full discharge cycles; typical flight LiPo
   replacementCostEur: 120 # EUR; flight battery
   averageBatteryLife: 2000 # hours
+# Existing simulator schema: lidar represents the observation sensor.
+# Nadir at 20 m AGL, level ground, 640-pixel frame axis along perimeter.
 lidar:
-  lidarRange: 30.0 # m
-  lidarBatteryConsumptionRate: 0.05 # Wh per one-minute scan (~3 W)
+  lidarRange: 9.2 # m; half of the 18.4 m thermal footprint
+  lidarBatteryConsumptionRate: 0.05 # Wh per active minute; assumed 3 W imaging load, not a DJI specification
 communicationModule:
   communicationRange: 100 # m; Wi-Fi / radio link
   speed: 1000000
   latency: 10
   reliability: 0.99
-price: 1000 # EUR
+price: 5454 # EUR; DJI Mavic 3T Basic Combo reference, integrated camera included

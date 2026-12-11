@@ -10,11 +10,11 @@ battery:
   replacementCostEur: 35 # EUR; replacement LiPo pack
   averageBatteryLife: 5000 # hours
 lidar:
-  lidarRange: 3.5 # m; LDS-01
-  lidarBatteryConsumptionRate: 0.025 # Wh per one-minute scan (~1.5 W)
+  lidarRange: 10.0 # m; SLAMTEC RPLIDAR S2, 10% reflectivity
+  lidarBatteryConsumptionRate: 0.041667 # Wh per active minute; 5 V x 0.5 A at 10 Hz
 communicationModule:
   communicationRange: 30 # m; Wi-Fi in open space, conservative
   speed: 1000000
   latency: 10
   reliability: 0.99
-price: 1500 # EUR
+price: 2055.95 # EUR; 1500 base kit + 555.95 S2 retrofit

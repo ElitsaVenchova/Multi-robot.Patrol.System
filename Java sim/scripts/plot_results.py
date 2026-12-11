@@ -34,7 +34,8 @@ def save(fig, ax, filename, output):
     return path
 
 
-def capture_plot(rows, x, xlabel, title, filename, strategy, output):
+def capture_plot(rows, x, xlabel, title,
+                 filename, strategy, output):
     """Сравнява коефициента на улавяне за трите типа системи."""
     fig, ax = plt.subplots()
     for system in SYSTEMS:

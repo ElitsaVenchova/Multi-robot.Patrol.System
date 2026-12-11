@@ -414,9 +414,10 @@ public class SimulationVisualizer extends Application {
     //Обновяване на статистиката за хванати, пропусната и общо атаки
     private void updateAttackSummaryLabel() {
         List<Attack> attacks = World.getPerimeter().streamAttacks().toList();
+        long active = attacks.stream().filter(Attack::isActive).count();
         long intercepted = attacks.stream().filter(attack -> attack.getStatus() == AttackStatus.INTERCEPTED).count();
         long missed = attacks.stream().filter(attack -> attack.getStatus() == AttackStatus.MISSED).count();
-        double successRate = attacks.isEmpty() ? 0.0 : intercepted * 100.0 / attacks.size();
+        double successRate = attacks.isEmpty() || attacks.size()==active ? 0.0 : intercepted * 100.0 / (attacks.size()-active);
 
         attackSummaryLabel.setText(String.format(
                 "Attacks: %d  |  Intercepted: %d  |  Missed: %d  |  Success: %.1f%%",

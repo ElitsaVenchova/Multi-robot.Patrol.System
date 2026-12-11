@@ -2,21 +2,23 @@
 simulation:
   duration: 7200 # minutes
   seed: 42 # random seed
-  chargeThreshold: 20.0 # Wh
+  chargeThreshold: 5.0 # Wh
   energyPriceEurPerKwh: 0.25 # eur/kwh
 perimeter:
   size: 200 # m
   type: CIRCULAR
 robots:
-  - model: turtlebot_demo
-    count: 2
+  - model: turtlebot_demo_large
+    count: 12
 chargingStations:
-  - model: cheap_station
-    x: 100.0
+  - model: fast_station
+    x: 50.0
+  - model: fast_station
+    x: 150.0
 patrol:
-  model: AsyncPatrol
-  deviationProbability: 0.0
-  maxDeviationDuration: 10 # one-minute ticks
+  model: EncounterPatrol
+  deviationProbability: 0.07
+  maxDeviationDuration: 20 # one-minute ticks
 attackModel:
   model: PoissonAttack
   lambda: 0.3 # probability per one-minute tick
