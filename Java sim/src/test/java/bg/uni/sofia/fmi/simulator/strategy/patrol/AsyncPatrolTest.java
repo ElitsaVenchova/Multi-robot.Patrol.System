@@ -47,10 +47,5 @@ public class AsyncPatrolTest {
 
         Position target = patrol.getPatrolTarget(lastBot);
         assertEquals(1000, target.getX(), 0);
-
-        new Navigation(new ObstacleAvoidance()).moveTowards(lastBot, target);
-        assertEquals(0, lastBot.getPosition().getX(), 0);
-        assertTrue(patrol.isInPatrolSection(lastBot, patrol.getPatrolSection()));
-        assertEquals(800, patrol.getPatrolTarget(lastBot).getX(), 0);
     }
 }

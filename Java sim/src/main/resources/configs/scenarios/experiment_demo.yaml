@@ -9,7 +9,7 @@ perimeter:
   type: CIRCULAR
 robots:
   - model: turtlebot_demo_large
-    count: 12
+    count: 2
 chargingStations:
   - model: fast_station
     x: 50.0

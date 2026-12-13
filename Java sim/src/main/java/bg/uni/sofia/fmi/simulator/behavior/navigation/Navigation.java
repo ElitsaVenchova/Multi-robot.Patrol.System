@@ -17,11 +17,6 @@ public class Navigation {
         this.obstacleAvoidance = obstacleAvoidance;
     }
 
-    // Основен метод за движение напред, който може да се използва от различни стратегии
-    public void moveTowards(Bot bot, Position target) {
-        moveTowards(bot, target, null);
-    }
-
     /** An explicit direction preserves the requested circular arc instead of taking a shortcut. */
     public void moveTowards(Bot bot, Position target, Direction requestedDirection) {
         //Първо намираме безопасна траектория към целта

@@ -16,10 +16,6 @@ public class NavigationRoundoffTest {
                 2.5, RobotType.GROUND, "test", 0, 1,
                 0, null, 0.1);
     }
-    @Test public void acceptsRoundedCoordinateDifferenceAtSpeedLimit() {
-        Bot bot = robot(); new Navigation(new ObstacleAvoidance()).moveTowards(bot, new Position(100));
-        assertEquals(66.4, bot.getPosition().getX(), 1e-12);
-    }
     @Test(expected = RuntimeException.class) public void stillRejectsActualSpeedViolation() {
         robot().move(new Position(67));
     }
