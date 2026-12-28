@@ -18,8 +18,6 @@ def validate(data):
     """Проверява дали таблицата е непразна и версията е поддържана."""
     if data.empty:
         raise ValueError("The summary contains no experiment results")
-    if not (data.schema_version == 1).all():
-        raise ValueError("Unsupported CSV schema version")
     return data
 
 

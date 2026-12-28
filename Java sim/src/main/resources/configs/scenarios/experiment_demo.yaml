@@ -19,6 +19,7 @@ patrol:
   model: EncounterPatrol
   deviationProbability: 0.07
   maxDeviationDuration: 20 # one-minute ticks
+  encounterRearmPolicy: AFTER_OTHER_ENCOUNTER
 attackModel:
   model: PoissonAttack
   lambda: 0.3 # probability per one-minute tick

@@ -4,13 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import bg.uni.sofia.fmi.simulator.config.ChargingStationConfig;
-import bg.uni.sofia.fmi.simulator.config.ChargingStationModelConfig;
-import bg.uni.sofia.fmi.simulator.config.ChargingStationModelLoader;
-import bg.uni.sofia.fmi.simulator.config.RobotConfig;
-import bg.uni.sofia.fmi.simulator.config.RobotModelConfig;
-import bg.uni.sofia.fmi.simulator.config.RobotModelLoader;
-import bg.uni.sofia.fmi.simulator.config.SimulationConfig;
+import bg.uni.sofia.fmi.simulator.config.*;
 import bg.uni.sofia.fmi.simulator.domain.*;
 import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
 import bg.uni.sofia.fmi.simulator.domain.enums.RobotType;
@@ -39,6 +33,7 @@ public class DomainFactory {
         bots.stream().sorted(Comparator.comparingLong(Bot::getId)).forEach(bot -> bot.getPlanningModule().getPatrolModel().initialize(bot));
         // Зарядни станции
         List<ChargingStation> stations = createStations(config.getChargingStations());
+
         world.addChargingStations(stations);
         //генериране на атаки
         LoadModel attackModel = StrategyFactory.createAttack(config.getAttackModel());
@@ -52,6 +47,7 @@ public class DomainFactory {
         
         for (RobotConfig robotConfig : config.getRobots()) {
             RobotModelConfig model = loader.load(robotConfig.getModel());
+            SchemaValidator.validateRobotModel(model);
             for (int i = 0; i < robotConfig.getCount(); i++) {
                 long id = IdGenerator.nextId();
                 // Създаване на стратегиите за патрулиране
@@ -109,6 +105,7 @@ public class DomainFactory {
         ChargingStationModelLoader loader = new ChargingStationModelLoader();
         for (ChargingStationConfig config : configs) {
             ChargingStationModelConfig model = loader.load(config.getModel());
+            SchemaValidator.validateStationModel(model);//валидиране на модела на станцията
             // Проверка дали позицията на станцията е в рамките на периметъра
             if (config.getX() < 0 || config.getX() > World.getPerimeter().getSize()) {
                 throw new RuntimeException("Station X out of bounds. x=" + config.getX() + ", perimeter=" + World.getPerimeter());

@@ -3,6 +3,8 @@ package bg.uni.sofia.fmi.simulator.config;
 import bg.uni.sofia.fmi.simulator.domain.Battery;
 import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
 
+import java.util.List;
+
 // Клас за валидация на конфигурацията спрямо очакваната структура и изисквания
 // [TODO] да се обновят накрая
 public class SchemaValidator {
@@ -41,7 +43,7 @@ public class SchemaValidator {
         nonNegative(config.getSimulation().getChargeThreshold(), "chargeThreshold Wh");
         Double tariff = config.getSimulation().getEnergyPriceEurPerKwh();
         if (tariff != null) nonNegative(tariff, "energy tariff EUR/kWh");
-        for (var robot : config.getRobots()) {
+        for (RobotConfig robot : config.getRobots()) {
             if (robot.getModel() == null || robot.getCount() <= 0) throw new IllegalArgumentException("Positive robot counts and model names are required");
         }
         if (config.getChargingStations() == null) config.setChargingStations(new java.util.ArrayList<>());

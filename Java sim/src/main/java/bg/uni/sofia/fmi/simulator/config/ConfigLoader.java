@@ -36,7 +36,7 @@ public class ConfigLoader {
      *  Използва се при експериментите. */
     public static SimulationConfig withOverrides(SimulationConfig base, Map<String, ?> overrides) {
         Map<String, Object> effective = beanTree(base);
-        for (var entry : overrides.entrySet()) {
+        for (Map.Entry<String, ?> entry : overrides.entrySet()) {
             String section = entry.getKey();
             Object value = entry.getValue();
             if (value == null) continue;
