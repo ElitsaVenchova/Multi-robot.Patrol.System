@@ -14,6 +14,8 @@ python -m pip install -r scripts/requirements.txt
 python scripts/plot_results.py outputs/illustrative_reproducible/experiment_summary.csv
 ```
 
+Pass `-o` / `--output <directory>` (or `--output=<directory>`) with `-e` to write the batch under a directory other than `outputs/`. The runner still creates `<output>/<experimentId>/` inside that location.
+
 `illustrative.yaml` defines 9 designs with 30 parameter combinations and 3 repetitions each, for 90 simulations. Its two patrol resource scenarios yield five PNGs in `outputs/illustrative_reproducible/plots/`.
 
 Use a new `experimentId` for each simulation batch. The runner refuses an existing batch directory, including one from a failed run.

@@ -18,8 +18,9 @@ public class ExperimentRunner {
     Logger logger = Logger.getLogger(getClass().getName());
 
     //Това се вика от main за изпълнение
-    public void runExperiments(String path) {
-        runBatch(ConfigLoader.read(path, ExperimentConfig.class), Path.of("outputs"));
+    public void runExperiments(String path, Path outputRoot) {
+        Path root = outputRoot == null ? Path.of("outputs") : outputRoot;
+        runBatch(ConfigLoader.read(path, ExperimentConfig.class), root);
     }
     //Изпълнява експериментите в пакет
     public Path runBatch(ExperimentConfig plan, Path root) {

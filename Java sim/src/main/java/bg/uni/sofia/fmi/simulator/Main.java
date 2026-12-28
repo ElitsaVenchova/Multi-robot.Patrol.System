@@ -6,6 +6,8 @@ import bg.uni.sofia.fmi.simulator.cli.ExecutionMode;
 import bg.uni.sofia.fmi.simulator.engine.SimulationRunner;
 import bg.uni.sofia.fmi.simulator.experiments.ExperimentRunner;
 
+import java.nio.file.Path;
+
 public class Main {
     /**
      * Стартиране на Симулатора за патрулиране. Има създаден CLI paser за подаване на входни аргументи
@@ -30,7 +32,7 @@ public class Main {
             if (options.executionMode() == ExecutionMode.RUN) {
                 new SimulationRunner().run(options.configPath(), options.visualization());
             } else {
-                new ExperimentRunner().runExperiments(options.configPath());
+                new ExperimentRunner().runExperiments(options.configPath(), Path.of(options.outputDirectory()));
             }
 
         } catch (IllegalArgumentException e) {
