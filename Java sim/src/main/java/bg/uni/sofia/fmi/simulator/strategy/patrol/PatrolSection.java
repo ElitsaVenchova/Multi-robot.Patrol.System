@@ -1,6 +1,7 @@
 package bg.uni.sofia.fmi.simulator.strategy.patrol;
 
 import bg.uni.sofia.fmi.simulator.domain.Position;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 /**
  * A section with defensively copied endpoints. Circular encounter sections use
@@ -9,9 +10,8 @@ import bg.uni.sofia.fmi.simulator.domain.Position;
  */
 public record PatrolSection(Position startPosition, Position endPosition) {
     public PatrolSection {
-        if (startPosition == null || endPosition == null) {
-            throw new IllegalArgumentException("Start and end positions cannot be null");
-        }
+        ValidationUtils.checkNotNull(startPosition, "Start position");
+        ValidationUtils.checkNotNull(endPosition, "End position");
         startPosition = copy(startPosition);
         endPosition = copy(endPosition);
     }

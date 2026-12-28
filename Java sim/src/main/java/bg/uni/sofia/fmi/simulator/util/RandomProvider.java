@@ -25,9 +25,7 @@ public class RandomProvider {
 
     // Метод за генериране на произволно цяло число от 0 до bound-1
     public static int nextInt(int bound) {
-        if (bound <= 0) {
-            throw new IllegalArgumentException("bound must be positive");
-        }
+        ValidationUtils.checkPositive(bound, "bound");
         return random.nextInt(bound);
     }
 
@@ -41,9 +39,7 @@ public class RandomProvider {
 
     // Генериране на експоненциално разпределена случайна величина (за интервали между събития в Poisson процес)
     public static double nextExponential(double lambda) {
-        if (lambda <= 0) {
-            throw new IllegalArgumentException("lambda must be positive");
-        }
+        ValidationUtils.checkPositive(lambda, "lambda");
         // u е в (0, 1] за избягване на ln(0)
         double u = random.nextDouble();
         while (u == 0.0) {
@@ -54,17 +50,13 @@ public class RandomProvider {
 
     // Бернулиев опит с вероятност за успех probability
     public static boolean nextBoolean(double probability) {
-        if (probability < 0.0 || probability > 1.0) {
-            throw new IllegalArgumentException("probability must be between 0.0 and 1.0");
-        }
+        ValidationUtils.checkProbability(probability, "probability");
         return random.nextDouble() < probability;
     }
 
     // Генериране на Гаусово (нормално) разпределена случайна величина
     public static double nextGaussian(double mean, double stdDev) {
-        if (stdDev < 0) {
-            throw new IllegalArgumentException("stdDev cannot be negative");
-        }
+        ValidationUtils.checkNonNegative(stdDev, "stdDev");
         return mean + random.nextGaussian() * stdDev;
     }
 }

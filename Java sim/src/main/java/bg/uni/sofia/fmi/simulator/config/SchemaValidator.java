@@ -2,90 +2,72 @@ package bg.uni.sofia.fmi.simulator.config;
 
 import bg.uni.sofia.fmi.simulator.domain.Battery;
 import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
-
-import java.util.List;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 // Клас за валидация на конфигурацията спрямо очакваната структура и изисквания
 // [TODO] да се обновят накрая
 public class SchemaValidator {
     public static void validate(SimulationConfig config) {
 
-        if (config == null) {
-            throw new IllegalArgumentException("Config is null");
-        }
+        ValidationUtils.checkNotNull(config, "Config");
+        ValidationUtils.checkNotNull(config.getSimulation(), "simulation section");
+        ValidationUtils.checkPositive(config.getSimulation().getDuration(), "Simulation duration");
 
-        if (config.getSimulation() == null) {
-            throw new IllegalArgumentException("Missing simulation section");
-        }
-
-        if (config.getSimulation().getDuration() <= 0) {
-            throw new IllegalArgumentException("Simulation duration must be > 0");
-        }
-
-        if (config.getRobots() == null || config.getRobots().isEmpty()) {
+        ValidationUtils.checkNotNull(config.getRobots(), "Robots");
+        if (config.getRobots().isEmpty()) {
             throw new IllegalArgumentException("At least one robot must be defined");
         }
 
-        if (config.getPatrol() == null) {
-            throw new IllegalArgumentException("Patrol model must be specified");
-        }
-
-        if (config.getAttackModel() == null) {
-            throw new IllegalArgumentException("Attack model must be specified");
-        }
-        if (config.getPatrol().getEncounterRearmPolicy() == null) {
-            throw new IllegalArgumentException("Encounter rearm policy cannot be null");
-        }
-        if (config.getPerimeter() == null || config.getPerimeter().getSize() <= 0)
-            throw new IllegalArgumentException("Positive perimeter length in meters is required");
+        ValidationUtils.checkNotNull(config.getPatrol(), "Patrol model");
+        ValidationUtils.checkNotNull(config.getAttackModel(), "Attack model");
+        ValidationUtils.checkNotNull(config.getPatrol().getEncounterRearmPolicy(), "Encounter rearm policy");
+        ValidationUtils.checkNotNull(config.getPerimeter(), "Perimeter");
+        ValidationUtils.checkPositive(config.getPerimeter().getSize(), "Perimeter length");
         PerimeterType.valueOf(config.getPerimeter().getType().toUpperCase(java.util.Locale.ROOT));
-        if (config.getSimulation().getSeed() == null) throw new IllegalArgumentException("simulation.seed is required");
-        nonNegative(config.getSimulation().getChargeThreshold(), "chargeThreshold Wh");
+        ValidationUtils.checkNotNull(config.getSimulation().getSeed(), "simulation.seed");
+        ValidationUtils.checkNonNegative(config.getSimulation().getChargeThreshold(), "chargeThreshold Wh");
         Double tariff = config.getSimulation().getEnergyPriceEurPerKwh();
-        if (tariff != null) nonNegative(tariff, "energy tariff EUR/kWh");
+        if (tariff != null) ValidationUtils.checkNonNegative(tariff, "energy tariff EUR/kWh");
         for (RobotConfig robot : config.getRobots()) {
-            if (robot.getModel() == null || robot.getCount() <= 0) throw new IllegalArgumentException("Positive robot counts and model names are required");
+            ValidationUtils.checkNotNull(robot.getModel(), "Robot model");
+            ValidationUtils.checkPositive(robot.getCount(), "Robot count");
         }
         if (config.getChargingStations() == null) config.setChargingStations(new java.util.ArrayList<>());
         for (ChargingStationConfig station : config.getChargingStations()) {
-            if (station.getModel() == null || !Double.isFinite(station.getX()) || station.getX() < 0
-                    || station.getX() > config.getPerimeter().getSize() || !Double.isFinite(station.getY()))
+            ValidationUtils.checkNotNull(station.getModel(), "Station model");
+            ValidationUtils.checkRange(station.getX(), 0, config.getPerimeter().getSize(), "Station x");
+            if (!Double.isFinite(station.getY()))
                 throw new IllegalArgumentException("Invalid station model/position");
         }
-        Double probability = config.getAttackModel().getLambda();
-        if ("PoissonAttack".equals(config.getAttackModel().getModel()) &&
-                (probability == null || !Double.isFinite(probability) || probability < 0 || probability > 1))
-            throw new IllegalArgumentException("PoissonAttack lambda must be a probability in [0,1] per tick");
+        if ("PoissonAttack".equals(config.getAttackModel().getModel())) {
+            Double probability = ValidationUtils.checkNotNull(config.getAttackModel().getLambda(), "PoissonAttack lambda");
+            ValidationUtils.checkProbability(probability, "PoissonAttack lambda");
+        }
         Integer duration = config.getAttackModel().getDuration();
-        if (duration != null && duration < 0) throw new IllegalArgumentException("Attack duration cannot be negative");
-        nonNegative(config.getPatrol().getDeviationProbability(), "deviation probability");
-        if (config.getPatrol().getDeviationProbability() > 1 || (config.getPatrol().getDeviationProbability() > 0
-                && config.getPatrol().getMaxDeviationDuration() <= 0))
+        if (duration != null) ValidationUtils.checkNonNegative(duration, "Attack duration");
+        ValidationUtils.checkProbability(config.getPatrol().getDeviationProbability(), "deviation probability");
+        if (config.getPatrol().getDeviationProbability() > 0
+                && config.getPatrol().getMaxDeviationDuration() <= 0)
             throw new IllegalArgumentException("Invalid patrol deviation parameters");
     }
 
     public static void validateRobotModel(RobotModelConfig model) {
-        positive(model.getMaxSpeed(), "speed m/min");
-        nonNegative(model.getPrice(), "robot price EUR");
-        nonNegative(model.getBatteryConsumptionRate(), "movement Wh/m");
-        nonNegative(model.getBaselineConsumptionWhPerMinute(), "baseline Wh/min");
-        if (model.getBattery() == null || model.getLidar() == null || model.getCommunicationModule() == null)
-            throw new IllegalArgumentException("Missing robot components");
-        positive(model.getBattery().getBatteryCapacity(), "battery capacity Wh");
-        nonNegative(model.getLidar().getLidarRange(), "LiDAR range m");
-        nonNegative(model.getLidar().getLidarBatteryConsumptionRate(), "LiDAR Wh/scan");
+        ValidationUtils.checkPositive(model.getMaxSpeed(), "speed m/min");
+        ValidationUtils.checkNonNegative(model.getPrice(), "robot price EUR");
+        ValidationUtils.checkNonNegative(model.getBatteryConsumptionRate(), "movement Wh/m");
+        ValidationUtils.checkNonNegative(model.getBaselineConsumptionWhPerMinute(), "baseline Wh/min");
+        ValidationUtils.checkNotNull(model.getBattery(), "Battery");
+        ValidationUtils.checkNotNull(model.getLidar(), "Lidar");
+        ValidationUtils.checkNotNull(model.getCommunicationModule(), "Communication module");
+        ValidationUtils.checkPositive(model.getBattery().getBatteryCapacity(), "battery capacity Wh");
+        ValidationUtils.checkNonNegative(model.getLidar().getLidarRange(), "LiDAR range m");
+        ValidationUtils.checkNonNegative(model.getLidar().getLidarBatteryConsumptionRate(), "LiDAR Wh/scan");
         new Battery(model.getBattery().getBatteryCapacity(), model.getBattery().getAverageBatteryLife(),
                 model.getBattery().getCycleLife(), model.getBattery().getReplacementCostEur());
     }
     public static void validateStationModel(ChargingStationModelConfig model) {
-        if (model.getSlots() <= 0) throw new IllegalArgumentException("Station slots must be positive");
-        positive(model.getPower(), "charging power W per slot");
-        nonNegative(model.getPrice(), "station price EUR");
-    }
-    private static void nonNegative(double v, String name) {
-        if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException("Invalid " + name);
-    }
-    private static void positive(double v, String name) {
-        if (!Double.isFinite(v) || v <= 0) throw new IllegalArgumentException("Positive " + name + " required");
+        ValidationUtils.checkPositive(model.getSlots(), "Station slots");
+        ValidationUtils.checkPositive(model.getPower(), "charging power W per slot");
+        ValidationUtils.checkNonNegative(model.getPrice(), "station price EUR");
     }
 }

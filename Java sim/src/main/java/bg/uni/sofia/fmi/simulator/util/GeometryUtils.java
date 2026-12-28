@@ -26,17 +26,15 @@ public class GeometryUtils {
 
     // Изчисляване на Евклидово разстояние между два Position обекта
     public static double euclideanDistance(Position a, Position b) {
-        if (a == null || b == null) {
-            throw new IllegalArgumentException("Positions cannot be null");
-        }
+        ValidationUtils.checkNotNull(a, "Position a");
+        ValidationUtils.checkNotNull(b, "Position b");
         return distance(a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ());
     }
 
     // Разстояние между позиции според типа на периметъра
     public static double perimeterDistance(Position a, Position b) {
-        if (a == null || b == null) {
-            throw new IllegalArgumentException("Positions cannot be null");
-        }
+        ValidationUtils.checkNotNull(a, "Position a");
+        ValidationUtils.checkNotNull(b, "Position b");
         if (World.getPerimeter().getType() == PerimeterType.CIRCULAR) {
             return ringDistance(a.getX(), b.getX());
         }
@@ -49,8 +47,9 @@ public class GeometryUtils {
      * fixes the sign, keeping the two observers' measurements antisymmetric.
      */
     public static double signedPerimeterOffset(Position from, Position to) {
-        if (from == null || to == null
-                || !Double.isFinite(from.getX()) || !Double.isFinite(to.getX())) {
+        ValidationUtils.checkNotNull(from, "from");
+        ValidationUtils.checkNotNull(to, "to");
+        if (!Double.isFinite(from.getX()) || !Double.isFinite(to.getX())) {
             throw new IllegalArgumentException("Positions must have finite perimeter coordinates");
         }
         if (World.getPerimeter().getType() == PerimeterType.LINEAR) {
@@ -72,9 +71,7 @@ public class GeometryUtils {
 
     /** Normalizes a coordinate without depending on the current simulation world. */
     public static double normalizePosition(double pos, double perimeterLength) {
-        if (!Double.isFinite(perimeterLength) || perimeterLength <= 0) {
-            throw new IllegalArgumentException("perimeterLength must be finite and positive");
-        }
+        ValidationUtils.checkPositive(perimeterLength, "perimeterLength");
         double normalized = pos % perimeterLength;
         if (normalized < 0) {
             normalized += perimeterLength;
@@ -83,9 +80,7 @@ public class GeometryUtils {
     }
     // Най-кратко разстояние по окръжност / затворен контур (ring distance)
     public static double ringDistance(double x1, double x2) {
-        if (World.getPerimeter().getSize() <= 0) {
-            throw new IllegalArgumentException("perimeterLength must be positive");
-        }
+        ValidationUtils.checkPositive(World.getPerimeter().getSize(), "perimeterLength");
         double norm1 = normalizePosition(x1);
         double norm2 = normalizePosition(x2);
 
@@ -96,9 +91,7 @@ public class GeometryUtils {
     // Определяне на най-кратката посока на движение по окръжност
     // (+1 за посока на нарастване / по часовниковата стрелка, -1 за обратна, 0 ако са на еднаква позиция)
     public static int shortestRingDirection(double from, double to) {
-        if (World.getPerimeter().getSize() <= 0) {
-            throw new IllegalArgumentException("perimeterLength must be positive");
-        }
+        ValidationUtils.checkPositive(World.getPerimeter().getSize(), "perimeterLength");
         double normFrom = normalizePosition(from);
         double normTo = normalizePosition(to);
 

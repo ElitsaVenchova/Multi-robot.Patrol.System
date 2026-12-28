@@ -5,6 +5,7 @@ import bg.uni.sofia.fmi.simulator.domain.Perimeter;
 import bg.uni.sofia.fmi.simulator.domain.Position;
 import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
 import bg.uni.sofia.fmi.simulator.util.GeometryUtils;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -19,9 +20,7 @@ public final class EncounterSectionAllocator {
 
     public EncounterSectionAllocator(Perimeter perimeter) {
         Objects.requireNonNull(perimeter, "Perimeter");
-        if (perimeter.getSize() <= 0) {
-            throw new IllegalArgumentException("Perimeter length must be positive");
-        }
+        ValidationUtils.checkPositive(perimeter.getSize(), "Perimeter length");
         perimeterLength = perimeter.getSize();
         perimeterType = Objects.requireNonNull(perimeter.getType(), "Perimeter type");
     }
@@ -88,9 +87,8 @@ public final class EncounterSectionAllocator {
         if (perimeterType == PerimeterType.LINEAR) {
             double min = Math.min(start, end);
             double max = Math.max(start, end);
-            if (min < 0 || max > perimeterLength) {
-                throw new IllegalArgumentException("Linear section is outside the perimeter");
-            }
+            ValidationUtils.checkRange(min, 0, perimeterLength, "Linear section start");
+            ValidationUtils.checkRange(max, 0, perimeterLength, "Linear section end");
             return section(min, max);
         }
         double difference = end - start;
@@ -144,8 +142,6 @@ public final class EncounterSectionAllocator {
     }
 
     private static void requireSpeed(double speed) {
-        if (!Double.isFinite(speed) || speed <= 0) {
-            throw new IllegalArgumentException("Maximum speed must be finite and positive");
-        }
+        ValidationUtils.checkPositive(speed, "Maximum speed");
     }
 }

@@ -6,6 +6,7 @@ import bg.uni.sofia.fmi.simulator.strategy.attack.LoadModel;
 import bg.uni.sofia.fmi.simulator.strategy.attack.PoissonAttack;
 import bg.uni.sofia.fmi.simulator.strategy.attack.VulnerabilityAttack;
 import bg.uni.sofia.fmi.simulator.strategy.patrol.*;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 // Фабрика за създаване на стратегии за патрулиране и генериране на атаки от конфигурацията
 public class StrategyFactory {
@@ -13,9 +14,8 @@ public class StrategyFactory {
     // Създаване на модел за патрулиране от конфигурацията. 
     // В зависимост от зададения тип, се създава съответната стратегия.
     public static PatrolModel createPatrol(PatrolConfig config) {
-        if (config == null || config.getModel() == null) {
-            throw new IllegalArgumentException("Patrol config is invalid");
-        }
+        ValidationUtils.checkNotNull(config, "Patrol config");
+        ValidationUtils.checkNotNull(config.getModel(), "Patrol model");
         // В зависимост от зададения тип, се създава съответната стратегия. 
         // Ако типът е невалиден, се хвърля грешка.
         return switch (config.getModel()) {
@@ -32,16 +32,13 @@ public class StrategyFactory {
     // Създаване на модел за генериране на атаки от конфигурацията.
     // В зависимост от зададения тип, се създава съответната стратегия.
     public static LoadModel createAttack(AttackConfig config) {
-        if (config == null || config.getModel() == null) {
-            throw new IllegalArgumentException("Attack config is invalid");
-        }
+        ValidationUtils.checkNotNull(config, "Attack config");
+        ValidationUtils.checkNotNull(config.getModel(), "Attack model");
         // В зависимост от зададения тип, се създава съответната стратегия.
         // Ако типът е невалиден, се хвърля грешка.
         return switch (config.getModel()) {
             case "PoissonAttack" -> {
-                if (config.getLambda() == null) {
-                    throw new IllegalArgumentException("PoissonAttack requires lambda");
-                }
+                ValidationUtils.checkNotNull(config.getLambda(), "PoissonAttack lambda");
                 yield new PoissonAttack(config.getLambda(),
                         config.getDuration());
             }

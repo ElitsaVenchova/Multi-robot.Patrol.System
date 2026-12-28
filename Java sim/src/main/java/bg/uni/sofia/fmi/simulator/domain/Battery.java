@@ -1,5 +1,7 @@
 package bg.uni.sofia.fmi.simulator.domain;
 
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
+
 /** Battery energy in Wh. Throughput records actual energy, including partial terminal operations. */
 public class Battery {
     private final double capacity; //капацитет на батерията
@@ -11,10 +13,12 @@ public class Battery {
     private double chargedWh, dischargedWh;//Статистика заредена/консумирана енергия
 
     public Battery(double capacity, double averageBatteryLife, Double life, Double price) {
-        if (!Double.isFinite(capacity) || capacity <= 0) throw new IllegalArgumentException("Battery capacity must be positive Wh");
+        ValidationUtils.checkPositive(capacity, "Battery capacity");
         if ((life == null) != (price == null)) throw new IllegalArgumentException("Supply both cycleLife and replacementCostEur");
-        if (life != null && (!Double.isFinite(life) || life <= 0 || !Double.isFinite(price) || price < 0))
-            throw new IllegalArgumentException("Invalid battery cycle life/replacement price");
+        if (life != null) {
+            ValidationUtils.checkPositive(life, "cycleLife");
+            ValidationUtils.checkNonNegative(price, "replacementCostEur");
+        }
         this.capacity = capacity;
         this.averageBatteryLife = averageBatteryLife;
         this.currentLevel = capacity;
@@ -34,7 +38,7 @@ public class Battery {
         addStatsCharged(actual);
     }
     private static void validate(double v) { //Валидация на подадения заряд за консумация/зареждане
-        if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException("Energy must be finite non-negative Wh");
+        ValidationUtils.checkNonNegative(v, "Energy");
     }
     private void addStatsCharged(double amountWh) { chargedWh += amountWh; }
     private void addStatsDischarged(double amountWh) { dischargedWh += amountWh; }

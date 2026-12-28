@@ -7,6 +7,7 @@ import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
 import bg.uni.sofia.fmi.simulator.domain.enums.RobotType;
 import bg.uni.sofia.fmi.simulator.behavior.planning.PlanningModule;
 import bg.uni.sofia.fmi.simulator.util.GeometryUtils;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -75,12 +76,11 @@ public class Bot {
 
     /** Executes a navigation step with its actual path length and directed perimeter travel. */
     public void move(Position target, double distance, int direction) {
-        if (!Double.isFinite(distance) || distance < 0 || !Double.isFinite(target.getX())) {
+        if (!Double.isFinite(distance) || !Double.isFinite(target.getX())) {
             throw new IllegalArgumentException("Movement must have finite coordinates and non-negative distance");
         }
-        if (direction < -1 || direction > 1) {
-            throw new IllegalArgumentException("Movement direction must be -1, 0, or 1");
-        }
+        ValidationUtils.checkNonNegative(distance, "distance");
+        ValidationUtils.checkRange(direction, -1, 1, "Movement direction");
 
         double startX = position.getX();
         double displacement = GeometryUtils.perimeterDistance(position, target);

@@ -12,6 +12,7 @@ import bg.uni.sofia.fmi.simulator.domain.enums.BotState;
 import bg.uni.sofia.fmi.simulator.domain.enums.EncounterRearmPolicy;
 import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
 import bg.uni.sofia.fmi.simulator.util.GeometryUtils;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,17 +50,13 @@ public class EncounterPatrol implements PatrolModel, CommunicationParticipant {
         if (initialized) {
             return;
         }
-        if (World.getPerimeter().getSize() <= 0) {
-            throw new IllegalArgumentException("Perimeter length must be positive");
-        }
+        ValidationUtils.checkPositive(World.getPerimeter().getSize(), "Perimeter length");
         List<Bot> participants = World.getBots().stream()
                 .filter(candidate -> candidate.getPlanningModule() != null
                         && candidate.getPlanningModule().getPatrolModel() instanceof EncounterPatrol)
                 .toList();
         for (Bot participant : participants) {
-            if (!Double.isFinite(participant.getMaxSpeed()) || participant.getMaxSpeed() <= 0) {
-                throw new IllegalArgumentException("Maximum speed must be finite and positive");
-            }
+            ValidationUtils.checkPositive(participant.getMaxSpeed(), "Maximum speed");
         }
         List<Long> ids = participants.stream().map(Bot::getId).toList();
         if (ids.stream().distinct().count() != ids.size()) {

@@ -1,8 +1,7 @@
 package bg.uni.sofia.fmi.simulator.behavior.communication.messages;
 
 import bg.uni.sofia.fmi.simulator.strategy.patrol.PatrolSection;
-
-import java.util.Objects;
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
 /**
  * Addressed only to the selected peer. Reciprocal state messages establish a pair;
@@ -11,9 +10,7 @@ import java.util.Objects;
 public record EncounterStateMessage(long senderId, double maxSpeed, PatrolSection patrolSection)
         implements CommunicationMessage {
     public EncounterStateMessage {
-        Objects.requireNonNull(patrolSection, "Patrol section");
-        if (!Double.isFinite(maxSpeed) || maxSpeed <= 0) {
-            throw new IllegalArgumentException("Maximum speed must be finite and positive");
-        }
+        ValidationUtils.checkNotNull(patrolSection, "Patrol section");
+        ValidationUtils.checkPositive(maxSpeed, "Maximum speed");
     }
 }

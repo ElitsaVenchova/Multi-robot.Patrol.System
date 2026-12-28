@@ -1,5 +1,7 @@
 package bg.uni.sofia.fmi.simulator.domain;
 
+import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
+
 /**
  * Описва характеристиките на комуникационния модул на робота.
  *
@@ -15,17 +17,9 @@ public record CommunicationModule(
         double reliability
 ) {
     public CommunicationModule {
-        if (communicationRange < 0 || !Double.isFinite(communicationRange)) {
-            throw new IllegalArgumentException("Communication range must be finite and non-negative");
-        }
-        if (speed <= 0 || !Double.isFinite(speed)) {
-            throw new IllegalArgumentException("Communication speed must be finite and positive");
-        }
-        if (latency < 0 || !Double.isFinite(latency)) {
-            throw new IllegalArgumentException("Communication latency must be finite and non-negative");
-        }
-        if (!Double.isFinite(reliability) || reliability < 0.0 || reliability > 1.0) {
-            throw new IllegalArgumentException("Communication reliability must be between 0.0 and 1.0");
-        }
+        ValidationUtils.checkNonNegative(communicationRange, "Communication range");
+        ValidationUtils.checkPositive(speed, "Communication speed");
+        ValidationUtils.checkNonNegative(latency, "Communication latency");
+        ValidationUtils.checkProbability(reliability, "Communication reliability");
     }
 }
