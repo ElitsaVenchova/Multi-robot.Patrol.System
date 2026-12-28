@@ -17,8 +17,6 @@ public class RingPatrol implements PatrolModel {
 
     @Override
     public Position execute(Bot bot,int currentTime) {
-        PatrolModel.scan(bot, currentTime);
-
         return null;
     }
 }

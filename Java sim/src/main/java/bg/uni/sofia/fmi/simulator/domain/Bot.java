@@ -3,6 +3,7 @@ package bg.uni.sofia.fmi.simulator.domain;
 import bg.uni.sofia.fmi.simulator.domain.enums.BotState;
 import bg.uni.sofia.fmi.simulator.behavior.communication.CommunicationController;
 import bg.uni.sofia.fmi.simulator.behavior.communication.CommunicationParticipant;
+import bg.uni.sofia.fmi.simulator.domain.enums.PerimeterType;
 import bg.uni.sofia.fmi.simulator.domain.enums.RobotType;
 import bg.uni.sofia.fmi.simulator.behavior.planning.PlanningModule;
 import bg.uni.sofia.fmi.simulator.util.GeometryUtils;
@@ -28,13 +29,16 @@ public class Bot {
     private final Position position; // позицията на бота
     private final PlanningModule planningModule; // модул за вземане на решения и планиране на действията
     private CommunicationParticipant communicationParticipant;
+    private Movement movementThisTick; //Извършеното движение този тик. Използва сега за лидара, за да сканира по целия изминат път.
     private BotState state; // текущо състояние на бота (патрулиране, зареждане, грешка и т.н.)
 
     private final EnumMap<BotState, Long> stateTicks = new EnumMap<>(BotState.class); // Статистика съхранява броя ticks за всяко състояние на бота
 
+    public record Movement(double startX, double endX, double distance, int direction) { }
+
     public Bot(long id, Position position, Battery battery, Lidar lidar, CommunicationModule communicationModule,
-               double speed, RobotType type, String name, double failureProbability,
-               double price, double batteryConsumptionRate, PlanningModule planningModule, double baselineConsumptionWh) {
+               double speed, RobotType type, String name, double failureProbability, double price,
+               double batteryConsumptionRate, PlanningModule planningModule, double baselineConsumptionWh) {
         this.id = id;
         this.position = position;
         this.battery = battery;
@@ -53,6 +57,7 @@ public class Bot {
 
     // Основен метод за обновяване на състоянието на бота при всяка итерация на симулацията
     public void update(int currentTime) {
+        movementThisTick = null;
         // Взима се решение за действие и се определя състоянието
         planningModule.update(this, currentTime);
         // консумация по подразбиране, за да може да се изтощава с времето дори да не прави нищо
@@ -64,14 +69,20 @@ public class Bot {
 
     // Движение на бота
     public void move(Position target) {
-        move(target, GeometryUtils.perimeterDistance(position, target));
+        move(target, GeometryUtils.perimeterDistance(position, target),
+                movementDirection(position.getX(), target.getX()));
     }
 
-    /** Executes a navigation step with its actual path length, including circular arcs. */
-    public void move(Position target, double distance) {
+    /** Executes a navigation step with its actual path length and directed perimeter travel. */
+    public void move(Position target, double distance, int direction) {
         if (!Double.isFinite(distance) || distance < 0 || !Double.isFinite(target.getX())) {
             throw new IllegalArgumentException("Movement must have finite coordinates and non-negative distance");
         }
+        if (direction < -1 || direction > 1) {
+            throw new IllegalArgumentException("Movement direction must be -1, 0, or 1");
+        }
+
+        double startX = position.getX();
         double displacement = GeometryUtils.perimeterDistance(position, target);
         double scale = Math.max(Math.max(Math.abs(position.getX()), Math.abs(target.getX())), Math.max(distance, displacement));
         double tolerance = 4 * Math.ulp(Math.max(1.0, scale));
@@ -84,7 +95,15 @@ public class Bot {
             throw new RuntimeException("Разстоянието до следващата стъпка е по-голямо от възможностите на робота!");
         }
         position.setX(target.getX());
+        movementThisTick = new Movement(startX, position.getX(), distance, direction);
         battery.consume(distance * batteryConsumptionRate);
+    }
+
+    private int movementDirection(double startX, double targetX) {
+        if (World.getPerimeter().getType() == PerimeterType.CIRCULAR) {
+            return GeometryUtils.shortestRingDirection(startX, targetX);
+        }
+        return Double.compare(targetX, startX);
     }
 
     /** Composition wiring; communication delivery does not depend on the patrol interface. */
@@ -112,5 +131,6 @@ public class Bot {
     public void setState(BotState state) { this.state = state; }
     public PlanningModule getPlanningModule() { return planningModule; }
     public long getId() { return id; }
+    public Movement getMovementThisTick() { return movementThisTick; }
     public Map<BotState, Long> getStateTicks() { return Collections.unmodifiableMap(stateTicks); }
 }

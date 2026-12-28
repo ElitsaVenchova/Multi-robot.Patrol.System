@@ -22,8 +22,6 @@ public class CounterPhasePatrol implements PatrolModel {
             initialize(bot);
         }
 
-        PatrolModel.scan(bot, currentTime);
-
         return null;
     }
 

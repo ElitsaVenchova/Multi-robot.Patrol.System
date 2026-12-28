@@ -49,11 +49,9 @@ public class Navigation {
         newX = World.getPerimeter().getType() == PerimeterType.CIRCULAR
                 ? GeometryUtils.normalizePosition(newX)
                 : MathUtils.clamp(newX, 0, perimeterLength);
-        if (requestedDirection != null && World.getPerimeter().getType() == PerimeterType.CIRCULAR) {
-            bot.move(new Position(newX), step);
-        } else {
-            bot.move(new Position(newX));
-        }
+        double actualDistance = World.getPerimeter().getType() == PerimeterType.CIRCULAR
+                ? step : Math.abs(newX - currentX);
+        bot.move(new Position(newX), actualDistance, direction);
     }
 
     //Връща по-близкия край на секцията за патрулиране

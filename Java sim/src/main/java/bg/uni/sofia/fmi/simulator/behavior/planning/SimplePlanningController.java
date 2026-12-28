@@ -4,6 +4,7 @@ import bg.uni.sofia.fmi.simulator.behavior.energyManagment.StationSelector;
 import bg.uni.sofia.fmi.simulator.domain.Bot;
 import bg.uni.sofia.fmi.simulator.domain.ChargingStation;
 import bg.uni.sofia.fmi.simulator.domain.Position;
+import bg.uni.sofia.fmi.simulator.domain.World;
 import bg.uni.sofia.fmi.simulator.domain.enums.BotState;
 import bg.uni.sofia.fmi.simulator.util.GeometryUtils;
 import bg.uni.sofia.fmi.simulator.behavior.energyManagment.EnergyManager;
@@ -69,6 +70,11 @@ public class SimplePlanningController implements PlanningModule {
 
         if (goalPosition != null) {
             navigation.moveTowards(bot, goalPosition, movementDirection);
+        }
+        if (bot.getState() == BotState.PATROLLING && bot.getLidar() != null) {
+            bot.getLidar().detect(bot.getPosition(), bot.getMovementThisTick(),
+                    World.getPerimeter(), currentTime);
+            bot.getBattery().consume(bot.getLidar().batteryConsumptionRate());
         }
         if (currentTime < 2500) { logger.fine(goalPosition != null ? " " + goalPosition : ""); }
     }

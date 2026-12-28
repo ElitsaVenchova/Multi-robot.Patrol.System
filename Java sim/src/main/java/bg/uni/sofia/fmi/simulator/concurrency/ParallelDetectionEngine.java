@@ -27,6 +27,7 @@ public class ParallelDetectionEngine {
             futures.add(executor.submit(() -> {
                 bot.getLidar().detect(
                         bot.getPosition(),
+                        bot.getMovementThisTick(),
                         perimeter,
                         currentTime);
             }));

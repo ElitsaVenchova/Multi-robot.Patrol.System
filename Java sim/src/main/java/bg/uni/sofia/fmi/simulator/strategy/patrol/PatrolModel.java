@@ -20,12 +20,6 @@ public interface PatrolModel {
     }
     //called every tick
     Position execute(Bot bot,int currentTime);
-    //Сканиране за нарушители с лидара
-    static void scan(Bot bot, int currentTime) {
-        // Сканиране с лидара за нарушители
-        bot.getLidar().detect(bot.getPosition(), World.getPerimeter(), currentTime);
-        bot.getBattery().consume(bot.getLidar().batteryConsumptionRate());
-    }
 
     //Проверява дали робота е в секцията за патрулиране
     public default boolean isInPatrolSection(Bot bot, PatrolSection patrolSection) {

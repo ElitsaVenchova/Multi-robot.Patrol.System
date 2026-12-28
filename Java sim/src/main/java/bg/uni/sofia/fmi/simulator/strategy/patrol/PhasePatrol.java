@@ -25,8 +25,6 @@ public class PhasePatrol implements PatrolModel {
             initialize(bot);
         }
 
-        PatrolModel.scan(bot, currentTime);
-
         return null;
     }
 

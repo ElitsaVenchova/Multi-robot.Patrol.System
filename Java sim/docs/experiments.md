@@ -202,6 +202,7 @@ captureCoefficient = intercepted / (intercepted + missed)
 
 - With no resolved attacks, capture is undefined. Undefined values are empty CSV fields, never zero percent.
 - Detection time is the delay from creation to interception, in minutes, among intercepted attacks. It is undefined if nothing was intercepted.
+- A LiDAR scan covers the actual robot movement during the tick, extended by its sensor range. Attacks are generated before robot updates, so attacks active at the scan tick can be detected anywhere along that movement. Exact crossing time within a tick is not modeled; interception time remains the integer tick, and attacks already expired at that tick follow the existing expiration rule.
 - `detection_fraction_generated` is intercepted/generated and differs from resolved-attack capture.
 - Legacy `successRate` keeps intercepted/generated for existing APIs and exports. Placeholder response-time metrics are not in the experiment schema.
 

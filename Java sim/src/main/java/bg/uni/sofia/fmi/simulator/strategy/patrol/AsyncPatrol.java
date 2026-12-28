@@ -60,7 +60,6 @@ public class AsyncPatrol implements PatrolModel {
             goalPosition = bot.getPlanningModule().getNavigation().getTargetToPatrolSection(bot, patrolSection);
         } else {
             bot.setState(BotState.PATROLLING);
-            PatrolModel.scan(bot, currentTime);
 
             goalPosition = getPatrolTarget(bot);
         }

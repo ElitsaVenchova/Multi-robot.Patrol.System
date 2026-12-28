@@ -90,9 +90,6 @@ public class EncounterPatrol implements PatrolModel, CommunicationParticipant {
             deployed = true;
         }
         bot.setState(BotState.PATROLLING);
-        if (bot.getLidar() != null) {
-            PatrolModel.scan(bot, currentTime);
-        }
         return planPatrolTarget(bot);
     }
 

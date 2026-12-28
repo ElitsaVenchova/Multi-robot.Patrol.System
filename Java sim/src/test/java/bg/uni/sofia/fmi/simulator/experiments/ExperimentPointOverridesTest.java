@@ -47,9 +47,9 @@ public class ExperimentPointOverridesTest {
         assertEquals("turtlebot_pi", config.getRobots().get(0).getModel());
         assertEquals(1, config.getRobots().get(0).getCount());
         assertTrue(config.getChargingStations().isEmpty());
-        assertEquals("AsyncPatrol", config.getPatrolModel().getModel());
-        assertEquals(0.0, config.getPatrolModel().getDeviationProbability(), 0);
-        assertEquals(10, config.getPatrolModel().getMaxDeviationDuration());
+        assertEquals("AsyncPatrol", config.getPatrol().getModel());
+        assertEquals(0.0, config.getPatrol().getDeviationProbability(), 0);
+        assertEquals(10, config.getPatrol().getMaxDeviationDuration());
         assertEquals("PoissonAttack", config.getAttackModel().getModel());
         assertEquals(0.3, config.getAttackModel().getLambda(), 0);
         assertEquals(Integer.valueOf(120), config.getAttackModel().getDuration());
@@ -60,7 +60,7 @@ public class ExperimentPointOverridesTest {
         assertEquals(ConfigLoader.toYaml(base.getPerimeter()), ConfigLoader.toYaml(inherited.getPerimeter()));
         assertEquals(ConfigLoader.toYaml(base.getRobots()), ConfigLoader.toYaml(inherited.getRobots()));
         assertEquals(ConfigLoader.toYaml(base.getChargingStations()), ConfigLoader.toYaml(inherited.getChargingStations()));
-        assertEquals(ConfigLoader.toYaml(base.getPatrolModel()), ConfigLoader.toYaml(inherited.getPatrolModel()));
+        assertEquals(ConfigLoader.toYaml(base.getPatrol()), ConfigLoader.toYaml(inherited.getPatrol()));
         assertEquals(ConfigLoader.toYaml(base.getAttackModel()), ConfigLoader.toYaml(inherited.getAttackModel()));
     }
 
@@ -75,7 +75,7 @@ public class ExperimentPointOverridesTest {
                   attackModel: { model: PoissonAttack, lambda: 0 }
                 """);
         var config = new ExperimentRunner().prepare(plan).get(0).configuration();
-        assertEquals(ConfigLoader.toYaml(standalone.getPatrolModel()), ConfigLoader.toYaml(config.getPatrolModel()));
+        assertEquals(ConfigLoader.toYaml(standalone.getPatrol()), ConfigLoader.toYaml(config.getPatrol()));
         assertEquals(ConfigLoader.toYaml(standalone.getAttackModel()), ConfigLoader.toYaml(config.getAttackModel()));
     }
 
@@ -96,7 +96,7 @@ public class ExperimentPointOverridesTest {
         }
     }
 
-    @Test public void formerExperimentKeysFailDuringYamlLoading() throws Exception {
+    @Test public void formerExperimentKeysFailDuringYamlLoading() {
         var tariff = assertThrows(YAMLException.class,
                 () -> read("energyPriceEurPerKwh: 0.30\n" + experimentYaml(DEMO, BASELINE)));
         assertTrue(tariff.getMessage().contains("Unable to find property 'energyPriceEurPerKwh'"));
@@ -159,7 +159,7 @@ public class ExperimentPointOverridesTest {
                 assertEquals(name, lambda, config.getAttackModel().getLambda(), 0);
                 assertEquals(base.getAttackModel().getDuration(), config.getAttackModel().getDuration());
                 assertEquals("PoissonAttack", config.getAttackModel().getModel());
-                assertEquals(ConfigLoader.toYaml(base.getPatrolModel()), ConfigLoader.toYaml(config.getPatrolModel()));
+                assertEquals(ConfigLoader.toYaml(base.getPatrol()), ConfigLoader.toYaml(config.getPatrol()));
                 assertEquals(ConfigLoader.toYaml(base.getPerimeter()), ConfigLoader.toYaml(config.getPerimeter()));
                 config.getSimulation().setSeed(run.masterSeed());
                 assertEquals(ConfigLoader.toYaml(base.getSimulation()), ConfigLoader.toYaml(config.getSimulation()));
