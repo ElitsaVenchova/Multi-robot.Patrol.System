@@ -22,8 +22,9 @@ public class MetricsCalculator {
         List<RobotMetrics> robots = new ArrayList<>();
         for (Bot bot : World.getBots()) {
             Battery battery = bot.getBattery();
-            robots.add(new RobotMetrics(bot.getId(), bot.getName(), bot.getType().name(), bot.getStateTicks(),
-                    battery.getChargedWh(), battery.getDischargedWh(), battery.getEquivalentDischargeCycles(),
+            SimulationStats stats = bot.getStats();
+            robots.add(new RobotMetrics(bot.getId(), bot.getName(), bot.getType().name(), stats.getStateTicks(),
+                    stats.getChargedWh(), stats.getDischargedWh(), battery.getEquivalentDischargeCycles(),
                     battery.getWearCostEur()));
         }
         metrics.setRobots(robots);

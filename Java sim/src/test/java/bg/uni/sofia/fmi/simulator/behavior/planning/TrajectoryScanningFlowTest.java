@@ -43,7 +43,7 @@ public class TrajectoryScanningFlowTest {
         assertEquals(AttackStatus.ACTIVE, outsidePath.getStatus());
         assertEquals(4, bot.getMovementThisTick().endX(), 0);
         assertEquals(4, bot.getMovementThisTick().distance(), 0);
-        assertEquals(11.5, bot.getBattery().getDischargedWh(), 1e-12);
+        assertEquals(11.5, bot.getStats().getDischargedWh(), 1e-12);
     }
 
     @Test
@@ -60,7 +60,7 @@ public class TrajectoryScanningFlowTest {
         assertEquals(100, bot.getMovementThisTick().endX(), 0);
         assertEquals(300, bot.getMovementThisTick().distance(), 0);
         assertEquals(1, bot.getMovementThisTick().direction());
-        assertEquals(304.5, bot.getBattery().getDischargedWh(), 1e-12);
+        assertEquals(304.5, bot.getStats().getDischargedWh(), 1e-12);
     }
 
     @Test
@@ -74,7 +74,7 @@ public class TrajectoryScanningFlowTest {
 
         assertEquals(AttackStatus.INTERCEPTED, atRobot.getStatus());
         assertNull(bot.getMovementThisTick());
-        assertEquals(3.5, bot.getBattery().getDischargedWh(), 1e-12);
+        assertEquals(3.5, bot.getStats().getDischargedWh(), 1e-12);
     }
 
     @Test
@@ -92,7 +92,7 @@ public class TrajectoryScanningFlowTest {
         assertEquals(AttackStatus.INTERCEPTED, onFirstPath.getStatus());
         assertEquals(AttackStatus.ACTIVE, atOldStart.getStatus());
         assertNull(bot.getMovementThisTick());
-        assertEquals(8, bot.getBattery().getDischargedWh(), 1e-12);
+        assertEquals(8, bot.getStats().getDischargedWh(), 1e-12);
     }
 
     @Test
@@ -106,7 +106,7 @@ public class TrajectoryScanningFlowTest {
         bot.update(0);
 
         assertEquals(AttackStatus.ACTIVE, onMovement.getStatus());
-        assertEquals(0.5, bot.getBattery().getDischargedWh(), 1e-12);
+        assertEquals(0.5, bot.getStats().getDischargedWh(), 1e-12);
     }
 
     private static Bot createBot(Perimeter perimeter, TestPatrol patrol, Position start,

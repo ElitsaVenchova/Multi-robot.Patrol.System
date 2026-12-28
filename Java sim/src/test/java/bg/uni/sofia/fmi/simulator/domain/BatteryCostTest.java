@@ -8,9 +8,9 @@ public class BatteryCostTest {
     @Test public void actualThroughputAndFractionalCycleDepreciation() {
         Battery battery = new Battery(100, 5000, 1000.0, 200.0);
         battery.consume(25); assertEquals(0.05, battery.getWearCostEur(), 1e-12);
-        battery.charge(1000); assertEquals(25, battery.getChargedWh(), 0);
+        battery.charge(1000); assertEquals(25, battery.getStats().getChargedWh(), 0);
         battery.consume(1000); battery.consume(10);
-        assertEquals(125, battery.getDischargedWh(), 0);
+        assertEquals(125, battery.getStats().getDischargedWh(), 0);
         assertEquals(1.25, battery.getEquivalentDischargeCycles(), 0);
         assertEquals(0.25, battery.getWearCostEur(), 1e-12);
     }
@@ -22,7 +22,7 @@ public class BatteryCostTest {
                 null, 0.1);
         ChargingStation station = new ChargingStation("charger", 1, 1, 300, 0, new Position(0));
         station.chargeBot(robot);
-        assertEquals(100, battery.getCurrentLevel(), 0); assertEquals(2, battery.getChargedWh(), 0);
+        assertEquals(100, battery.getCurrentLevel(), 0); assertEquals(2, battery.getStats().getChargedWh(), 0);
     }
     @Test public void capacityVariantsCanHaveDifferentReplacementCosts() {
         Battery small = new Battery(50, 5000, 1000.0, 100.0),

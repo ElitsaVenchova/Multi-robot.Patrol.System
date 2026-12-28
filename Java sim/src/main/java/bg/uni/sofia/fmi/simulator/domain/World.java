@@ -66,7 +66,7 @@ public class World {
     public static void finish(int duration) {
         perimeter.streamAttacks().forEach(a -> a.resolveAtBoundary(duration));
         for (Bot bot : bots) {
-            long accounted = bot.getStateTicks().values().stream().mapToLong(Long::longValue).sum();
+            long accounted = bot.getStats().getStateTicks().values().stream().mapToLong(Long::longValue).sum();
             if (accounted != duration) throw new IllegalStateException("State time mismatch for robot " + bot.getId());
         }
     }

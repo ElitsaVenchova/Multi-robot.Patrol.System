@@ -9,8 +9,7 @@ public class Battery {
     private double currentLevel;//текущо ниво на батерията
     private final Double cycleLife;
     private final Double replacementCostEur;
-
-    private double chargedWh, dischargedWh;//Статистика заредена/консумирана енергия
+    private final SimulationStats stats = new SimulationStats();
 
     public Battery(double capacity, double averageBatteryLife, Double life, Double price) {
         ValidationUtils.checkPositive(capacity, "Battery capacity");
@@ -40,16 +39,15 @@ public class Battery {
     private static void validate(double v) { //Валидация на подадения заряд за консумация/зареждане
         ValidationUtils.checkNonNegative(v, "Energy");
     }
-    private void addStatsCharged(double amountWh) { chargedWh += amountWh; }
-    private void addStatsDischarged(double amountWh) { dischargedWh += amountWh; }
+    private void addStatsCharged(double amountWh) { stats.addChargedWh(amountWh); }
+    private void addStatsDischarged(double amountWh) { stats.addDischargedWh(amountWh); }
     public boolean isEmpty() { return currentLevel <= 0; }
     public boolean isFull() { return currentLevel >= capacity; }
     public double getCurrentLevel() { return currentLevel; }
     public double getCapacity() { return capacity; }
     public double getAverageBatteryLife() { return averageBatteryLife; }
-    public double getChargedWh() { return chargedWh; }
-    public double getDischargedWh() { return dischargedWh; }
-    public double getEquivalentDischargeCycles() { return dischargedWh / capacity; }
+    public SimulationStats getStats() { return stats; }
+    public double getEquivalentDischargeCycles() { return stats.getDischargedWh() / capacity; }
     public double getWearCostEur() { return cycleLife == null ? Double.NaN : getEquivalentDischargeCycles() / cycleLife * replacementCostEur; }
     @Override public String toString() { return String.format(" Battery{capacity=%.2f, currentLevel=%.2f}", capacity, currentLevel); }
 }

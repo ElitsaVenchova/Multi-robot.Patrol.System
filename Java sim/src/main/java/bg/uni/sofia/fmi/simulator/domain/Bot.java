@@ -9,10 +9,6 @@ import bg.uni.sofia.fmi.simulator.behavior.planning.PlanningModule;
 import bg.uni.sofia.fmi.simulator.util.GeometryUtils;
 import bg.uni.sofia.fmi.simulator.util.ValidationUtils;
 
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.Map;
-
 // Клас, представляващ бот в симулацията
 public class Bot {
     private final String name; // име на бота, за по-лесно логване и идентификация
@@ -32,8 +28,7 @@ public class Bot {
     private CommunicationParticipant communicationParticipant;
     private Movement movementThisTick; //Извършеното движение този тик. Използва сега за лидара, за да сканира по целия изминат път.
     private BotState state; // текущо състояние на бота (патрулиране, зареждане, грешка и т.н.)
-
-    private final EnumMap<BotState, Long> stateTicks = new EnumMap<>(BotState.class); // Статистика съхранява броя ticks за всяко състояние на бота
+    private final SimulationStats stats;
 
     public record Movement(double startX, double endX, double distance, int direction) { }
 
@@ -54,6 +49,7 @@ public class Bot {
         this.planningModule = planningModule;
         this.state = BotState.GOING_TO_PATROL;
         this.baselineConsumptionWh = baselineConsumptionWh;
+        this.stats = battery.getStats();
     }
 
     // Основен метод за обновяване на състоянието на бота при всяка итерация на симулацията
@@ -65,7 +61,7 @@ public class Bot {
         battery.consume(baselineConsumptionWh);
 
         // Отчитане на времето прекарано във всеки статус.
-        stateTicks.merge(state, 1L, Long::sum);
+        stats.recordStateTick(state);
     }
 
     // Движение на бота
@@ -132,5 +128,5 @@ public class Bot {
     public PlanningModule getPlanningModule() { return planningModule; }
     public long getId() { return id; }
     public Movement getMovementThisTick() { return movementThisTick; }
-    public Map<BotState, Long> getStateTicks() { return Collections.unmodifiableMap(stateTicks); }
+    public SimulationStats getStats() { return stats; }
 }
